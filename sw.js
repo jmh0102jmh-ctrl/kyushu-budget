@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kyushu-budget-pwa-v4';
+const CACHE_NAME = 'kyushu-budget-pwa-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
