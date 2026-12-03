@@ -1388,6 +1388,40 @@
     font-size: 0.76rem !important;
   }
 
+
+  /* =========================================================
+     v9: Fix Input + Unit Right-Alignment in Control Bar
+     ========================================================= */
+  .pill-val-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pill-unit {
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  html.view-mobile .pill-input {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    padding: 9px 14px !important;
+  }
+  html.view-mobile .pill-val-wrap {
+    margin-left: auto !important;
+    justify-content: flex-end !important;
+  }
+  html.view-mobile .pill-unit {
+    min-width: 38px;
+    text-align: right;
+  }
+  html.view-mobile .pill-input input {
+    width: 96px !important;
+    text-align: right !important;
+  }
+
 </style>
 </head>
 <body>
@@ -1396,7 +1430,7 @@
   <!-- Header -->
   <div class="header">
     <div class="header-title">
-      <h1>🇯🇵 2027 일본 규슈 가족여행 경비 예산산출서 (v8)</h1>
+      <h1>🇯🇵 2027 일본 규슈 가족여행 경비 예산산출서 (v9)</h1>
       <p>일정: 2027.02.21(일) ~ 02.25(목) [4박 5일] · 삼척 ↔ 부산 ↔ 후쿠오카 · 아소 · 구마모토</p>
       <div class="header-meta">기준: 2026-12-03 Google Finance 환율(100엔=825.92원) · 렌터카 소형 가솔린(토요타 야리스/혼다 피트 실연비 18km/L)</div>
       <div class="pwa-status-pill" id="pwaStatusPill">📱 PWA 앱 모드 준비 · 오프라인 자동 저장 지원</div>
@@ -1445,14 +1479,14 @@
   <div class="control-bar" data-mtab="summary">
     <div class="control-group">
       <span class="control-label">👨‍👩‍👧‍👦 인원 구성</span>
-      <label class="pill-input">성인 <input type="number" id="cntAdult" value="2" min="0" onchange="recalc()" />명</label>
-      <label class="pill-input">중학생 <input type="number" id="cntMiddle" value="1" min="0" onchange="recalc()" />명</label>
-      <label class="pill-input">초등학생 <input type="number" id="cntElem" value="1" min="0" onchange="recalc()" />명</label>
+      <label class="pill-input"><span>성인</span><span class="pill-val-wrap"><input type="number" id="cntAdult" value="2" min="0" onchange="recalc()" /><span class="pill-unit">명</span></span></label>
+      <label class="pill-input"><span>중학생</span><span class="pill-val-wrap"><input type="number" id="cntMiddle" value="1" min="0" onchange="recalc()" /><span class="pill-unit">명</span></span></label>
+      <label class="pill-input"><span>초등학생</span><span class="pill-val-wrap"><input type="number" id="cntElem" value="1" min="0" onchange="recalc()" /><span class="pill-unit">명</span></span></label>
     </div>
     <div class="control-group">
       <span class="control-label">⚙️ 환율 · 연비</span>
-      <label class="pill-input">환율 <input type="number" id="exRate" value="8.2592" step="0.01" onchange="recalc()" />원/¥</label>
-      <label class="pill-input">연비 <input type="number" id="fuelEff" value="18" step="0.5" onchange="recalc()" />km/L</label>
+      <label class="pill-input"><span>환율</span><span class="pill-val-wrap"><input type="number" id="exRate" value="8.2592" step="0.01" onchange="recalc()" /><span class="pill-unit">원/¥</span></span></label>
+      <label class="pill-input"><span>연비</span><span class="pill-val-wrap"><input type="number" id="fuelEff" value="18" step="0.5" onchange="recalc()" /><span class="pill-unit">km/L</span></span></label>
     </div>
     <div class="control-group">
       <div class="switch-wrap">
