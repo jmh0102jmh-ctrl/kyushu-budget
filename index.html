@@ -1,0 +1,2077 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0f172a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="여행경비표" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-512.png" />
+<title>여행경비표 · 2027 일본 규슈 가족여행 예산산출서</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-light: #eff6ff;
+    --accent: #0f766e;
+    --accent-light: #f0fdfa;
+    --amber: #b45309;
+    --amber-light: #fffbeb;
+    --purple: #6d28d9;
+    --purple-light: #f5f3ff;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 20px;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+
+  /* Header & Export Toolbar */
+  .header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 24px 28px;
+    border-radius: var(--radius);
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  }
+  .header-title h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .header-title p { font-size: 0.88rem; color: #cbd5e1; }
+  .header-meta { font-size: 0.78rem; color: #93c5fd; margin-top: 4px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn-print { background: #ffffff; color: #0f172a; }
+  .btn-print:hover { background: #e2e8f0; }
+  .btn-csv { background: #10b981; color: #ffffff; }
+  .btn-csv:hover { background: #059669; }
+  .btn-toggle-all { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+  .btn-toggle-all:hover { background: rgba(255,255,255,0.24); }
+
+  /* Control Bar */
+  .control-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+  }
+  .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .control-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); }
+  .pill-input {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .pill-input input {
+    width: 66px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-weight: 700;
+    text-align: right;
+    font-size: 0.85rem;
+    color: var(--primary);
+  }
+  .switch-wrap {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .switch-btn {
+    border: none;
+    background: transparent;
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .switch-btn.active {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+  }
+
+  /* KPI Grid - 6 Cards for Granular Breakdown */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-card.highlight {
+    background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+    border-color: #93c5fd;
+  }
+  .kpi-title { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  .kpi-value { font-size: 1.3rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+  .kpi-card.highlight .kpi-value { color: var(--primary); font-size: 1.42rem; }
+  .kpi-sub { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+  .section-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title { font-size: 1.05rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .stacked-bar {
+    height: 18px;
+    width: 100%;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: #e2e8f0;
+    margin: 12px 0 14px;
+  }
+  .bar-seg { height: 100%; transition: width 0.3s ease; }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-size: 0.81rem;
+  }
+  .legend-left { display: flex; align-items: center; gap: 7px; font-weight: 700; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Comparison Grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .compare-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .compare-badge {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  /* Accommodation Cards */
+  .hotel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+    gap: 14px;
+  }
+  .hotel-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    background: #fafcff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hotel-card.ferry-night { background: #f8fafc; border-style: dashed; }
+  .hotel-day { font-size: 0.76rem; font-weight: 800; color: var(--purple); background: var(--purple-light); padding: 2px 8px; border-radius: 6px; width: fit-content; }
+  .hotel-input {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 6px 9px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text);
+    background: #fff;
+  }
+  .hotel-sub-input {
+    width: 100%;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    background: #fff;
+  }
+  .hotel-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+  }
+  .hotel-price-row input {
+    width: 120px;
+    text-align: right;
+    font-weight: 800;
+    color: var(--primary);
+    border: 1px solid #93c5fd;
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.92rem;
+  }
+
+  /* Gas Station Selector & Audit Strip */
+  .gas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .gas-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    background: #fff;
+  }
+  .gas-card:hover { border-color: #93c5fd; }
+  .gas-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .gas-tag {
+    font-size: 0.73rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+  .gas-tag.best { background: #0f766e; color: #fff; }
+  .gas-tag.alt { background: #e2e8f0; color: #475569; }
+  .fuel-audit-strip {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    font-size: 0.82rem;
+  }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th {
+    background: #f1f5f9;
+    color: #334155;
+    font-weight: 800;
+    text-align: left;
+    padding: 10px 10px;
+    border-bottom: 2px solid #cbd5e1;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:hover td { background: #f8fafc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-car { background: var(--accent-light); color: var(--accent); }
+  .badge-transit { background: var(--primary-light); color: var(--primary); }
+  .badge-pre { background: var(--purple-light); color: var(--purple); }
+  .badge-free { background: #f1f5f9; color: #64748b; }
+
+  .tip-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #334155;
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: help;
+    margin-left: 4px;
+    position: relative;
+  }
+  .tip-icon:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: 130%;
+    right: 0;
+    background: #0f172a;
+    color: #fff;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    white-space: pre-wrap;
+    width: 260px;
+    z-index: 50;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  }
+  .basis-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+  .basis-btn:hover { background: #f1f5f9; }
+  .basis-box {
+    display: none;
+    margin-top: 7px;
+    padding: 9px 11px;
+    background: #f8fafc;
+    border-left: 3px solid var(--primary);
+    border-radius: 6px;
+    font-size: 0.79rem;
+    color: #334155;
+  }
+  .basis-box.open { display: block; }
+  .basis-box a { color: var(--primary); text-decoration: underline; word-break: break-all; }
+
+  .opt-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--amber-light);
+    border: 1px solid #fde68a;
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; font-size: 11px; }
+    .toolbar, .control-bar, .basis-btn { display: none !important; }
+    .basis-box { display: block !important; border-left-color: #94a3b8; background: #fff; padding: 4px 8px; }
+    .card, .kpi-card, .compare-card { box-shadow: none; break-inside: avoid; border-color: #cbd5e1; }
+    .header { background: #1e293b !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+
+  /* Live Field Expense Tracker Module */
+  .expense-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    align-items: end;
+  }
+  .form-field { display: flex; flex-direction: column; gap: 4px; }
+  .form-field label { font-size: 0.76rem; font-weight: 800; color: var(--muted); }
+  .form-field input, .form-field select {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text);
+    background: #fff;
+    width: 100%;
+  }
+  .form-field input.amt-input {
+    text-align: right;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .btn-add-exp {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: background 0.15s ease;
+  }
+  .btn-add-exp:hover { background: #1e40af; }
+  .btn-sub-tool {
+    background: #fff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-sub-tool:hover { background: #f1f5f9; }
+  .btn-mini {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    border-radius: 6px;
+    padding: 3px 7px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-mini:hover { background: #f1f5f9; }
+  .btn-mini.del { color: #be123c; border-color: #fecdd3; background: #fff1f2; }
+  .btn-mini.del:hover { background: #ffe4e6; }
+  .cat-summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .cat-pill {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+  }
+  .cat-pill strong { font-size: 0.92rem; color: var(--text); }
+  .pay-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.73rem;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #475569;
+  }
+  .pay-badge.card { background: #eff6ff; color: #1d4ed8; }
+  .pay-badge.cash { background: #f0fdf4; color: #15803d; }
+  @media print {
+    .expense-form-grid, .exp-actions, .exp-tools { display: none !important; }
+  }
+
+
+  /* Mobile Touch & PWA Optimization */
+  html { scroll-behavior: smooth; }
+  .fab-quick-add {
+    position: fixed;
+    right: 18px;
+    bottom: 22px;
+    z-index: 999;
+    background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 20px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    box-shadow: 0 8px 22px rgba(190, 18, 60, 0.38);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .fab-quick-add:active { transform: scale(0.95); }
+  .pwa-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.18);
+    color: #a7f3d0;
+    border: 1px solid rgba(16, 185, 129, 0.38);
+    margin-top: 6px;
+  }
+  @media (max-width: 680px) {
+    body { padding: 10px 10px 84px 10px; }
+    .header { padding: 16px 16px; border-radius: 12px; margin-bottom: 12px; }
+    .header-title h1 { font-size: 1.15rem; line-height: 1.35; }
+    .header-title p { font-size: 0.8rem; }
+    .toolbar { width: 100%; }
+    .toolbar .btn { flex: 1 1 auto; justify-content: center; padding: 9px 10px; font-size: 0.8rem; }
+    .control-bar { padding: 12px; gap: 10px; }
+    .control-group { width: 100%; justify-content: space-between; }
+    .pill-input { flex: 1; justify-content: space-between; padding: 7px 9px; font-size: 0.82rem; }
+    .pill-input input { width: 58px; font-size: 16px; padding: 4px 6px; }
+    .switch-wrap { width: 100%; display: flex; }
+    .switch-btn { flex: 1; padding: 8px 6px; font-size: 0.79rem; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .kpi-card { padding: 12px; }
+    .kpi-value { font-size: 1.08rem; }
+    .kpi-card.highlight { grid-column: span 2; }
+    .kpi-card.highlight .kpi-value { font-size: 1.32rem; }
+    .card { padding: 14px; border-radius: 12px; margin-bottom: 12px; }
+    .expense-form-grid { grid-template-columns: 1fr 1fr; gap: 8px; padding: 11px; }
+    .expense-form-grid .form-field[style*="span 2"] { grid-column: span 2; }
+    .expense-form-grid .form-field:last-child { grid-column: span 2; }
+    .form-field input, .form-field select { font-size: 16px; padding: 9px 10px; min-height: 42px; }
+    .btn-add-exp { height: 44px; font-size: 0.94rem; }
+    .hotel-price-row input { font-size: 16px; width: 130px; padding: 6px 8px; }
+  }
+  @media print {
+    .fab-quick-add, .pwa-status-pill { display: none !important; }
+  }
+
+
+  /* Couple Cloud Sync Module (Method B) */
+  .sync-panel {
+    background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+    border: 1px solid #99f6e4;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .sync-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.82rem; }
+  .sync-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+  .sync-dot.connected { background: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,0.2); }
+  .sync-dot.syncing { background: #f59e0b; }
+  .sync-dot.error { background: #e11d48; }
+  .sync-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn-sync {
+    background: #0f766e;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-sync:hover { background: #115e59; }
+  .btn-sync:disabled { opacity: 0.6; cursor: not-allowed; }
+  .who-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 5px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+  .who-badge.husband { background: #dbeafe; color: #1e40af; }
+  .who-badge.wife { background: #fce7f3; color: #9d174d; }
+
+  /* Sync Setup Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 540px;
+    width: 100%;
+    padding: 22px;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-box h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 8px; color: var(--text); }
+  .modal-box p { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+  .modal-field { margin-bottom: 12px; }
+  .modal-field label { display: block; font-size: 0.78rem; font-weight: 800; color: var(--text); margin-bottom: 4px; }
+  .modal-field input, .modal-field select {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 0.86rem;
+  }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  @media print {
+    .sync-panel, .modal-backdrop { display: none !important; }
+  }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">
+      <h1>🇯🇵 2027 일본 규슈 가족여행 경비 예산산출서 (부부 실시간 동기화 PWA)</h1>
+      <p>일정: 2027.02.21(일) ~ 02.25(목) [4박 5일] · 삼척 ↔ 부산 ↔ 후쿠오카 · 아소 · 구마모토</p>
+      <div class="header-meta">기준: 2026-12-03 Google Finance 환율(100엔=825.92원) · 렌터카 소형 가솔린(토요타 야리스/혼다 피트 실연비 18km/L)</div>
+      <div class="pwa-status-pill" id="pwaStatusPill">📱 PWA 앱 모드 준비 · 오프라인 자동 저장 지원</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-toggle-all" onclick="toggleAllBasis()">📑 전체 산출 근거 펼치기/접기</button>
+      <button class="btn btn-csv" onclick="exportCSV()">📊 엑셀(.xlsx)용 CSV 내보내기</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+
+  <!-- Control Bar -->
+  <div class="control-bar">
+    <div class="control-group">
+      <span class="control-label">👨‍👩‍👧‍👦 인원 구성</span>
+      <label class="pill-input">성인 <input type="number" id="cntAdult" value="2" min="0" onchange="recalc()" />명</label>
+      <label class="pill-input">중학생 <input type="number" id="cntMiddle" value="1" min="0" onchange="recalc()" />명</label>
+      <label class="pill-input">초등학생 <input type="number" id="cntElem" value="1" min="0" onchange="recalc()" />명</label>
+    </div>
+    <div class="control-group">
+      <span class="control-label">⚙️ 환율 · 연비</span>
+      <label class="pill-input">환율 <input type="number" id="exRate" value="8.2592" step="0.01" onchange="recalc()" />원/¥</label>
+      <label class="pill-input">연비 <input type="number" id="fuelEff" value="18" step="0.5" onchange="recalc()" />km/L</label>
+    </div>
+    <div class="control-group">
+      <div class="switch-wrap">
+        <button class="switch-btn active" id="modeAll" onclick="setScope('all')">기결제 포함 전체 총괄</button>
+        <button class="switch-btn" id="modeLocal" onclick="setScope('local')">현지 이동·입장료만 (1차 범위)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Cards (6 Cards: Fuel & Toll Separated!) -->
+  <div class="kpi-grid">
+    <div class="kpi-card highlight">
+      <div class="kpi-title" id="kpiTotalLabel">총 예상 경비 (기결제 + 현지)</div>
+      <div class="kpi-value" id="kpiTotalKrw">2,543,394원</div>
+      <div class="kpi-sub" id="kpiPerPerson">4인 기준 1인당 평균: 635,849원</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">기결제 확정 (교통 + 숙박 3박)</div>
+      <div class="kpi-value" id="kpiPrebooked">2,144,778원</div>
+      <div class="kpi-sub" id="kpiPrebookedSub">선박·항공 1,386,600원 + 숙박 758,178원</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">대중교통 (국내 4 + 일본 6구간)</div>
+      <div class="kpi-value" id="kpiTransit">257,243원</div>
+      <div class="kpi-sub" id="kpiTransitSub">국내 313,900원 + 일본 10,430엔</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">관광지 입장료 · 크루즈</div>
+      <div class="kpi-value" id="kpiAdm">98,450원</div>
+      <div class="kpi-sub" id="kpiAdmSub">유료 4개소 합계 11,920엔 (무료 7개소)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">자차 고속도로 통행료</div>
+      <div class="kpi-value" id="kpiToll">27,503원</div>
+      <div class="kpi-sub" id="kpiTollSub">3,330엔 (후쿠오카 도시고속+규슈고속)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">자차 주행 유류비</div>
+      <div class="kpi-value" id="kpiFuel">15,420원</div>
+      <div class="kpi-sub" id="kpiFuelSub">1,867엔 (222.6km · 12.37L @ 151엔)</div>
+    </div>
+    <div class="kpi-card" style="border-color:#fbcfe8; background:linear-gradient(135deg, #fdf2f8 0%, #ffffff 100%);">
+      <div class="kpi-title" style="color:#be123c;">현지 현장 지출 (식사·기념품 등)</div>
+      <div class="kpi-value" id="kpiFieldExp" style="color:#be123c;">0원</div>
+      <div class="kpi-sub" id="kpiFieldExpSub">누적 0건 · 자동 저장 연동</div>
+    </div>
+  </div>
+
+  <!-- Budget Breakdown Visualization -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">📊 항목별 예산 비중(%) 및 총괄 요약 (유류비 · 통행료 분리 집계)</div>
+      <span style="font-size:0.8rem; color:var(--muted);">* 다비토 버스 4인 왕복 정액(2,800엔) 교정 반영 기준</span>
+    </div>
+    <div class="stacked-bar" id="stackedBar"></div>
+    <div class="legend-grid" id="legendGrid"></div>
+  </div>
+
+  <!-- Car vs Transit Comparison -->
+  <div class="compare-grid">
+    <div class="compare-card" style="border-left: 4px solid var(--accent);">
+      <span class="compare-badge badge-car">🚗 3~4일차 자차(렌터카) 구간 요약</span>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+        <strong style="font-size:1.25rem;" id="cmpCarCost">42,923원 (5,197엔)</strong>
+        <span style="font-size:0.85rem; color:var(--muted); font-weight:700;">총 222.6km · 약 5시간 18분</span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted);" id="cmpCarDesc">
+        고속도로 통행료 3,330엔(27,503원) + 주행 유류비 1,867엔(15,420원). 4인 가족 기준 아소 권역 대중교통(산코버스/JR 환승 시 약 14,000~16,000엔 소요) 대비 기동성과 비용 모두 유리합니다.
+      </p>
+    </div>
+    <div class="compare-card" style="border-left: 4px solid var(--primary);">
+      <span class="compare-badge badge-transit">🚄 국내·현지 대중교통 구간 요약</span>
+      <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px;">
+        <strong style="font-size:1.25rem;" id="cmpTransitCost">257,243원</strong>
+        <span style="font-size:0.85rem; color:var(--muted); font-weight:700;">10개 구간 · 이동 약 10시간 30분</span>
+      </div>
+      <p style="font-size:0.82rem; color:var(--muted);" id="cmpTransitDesc">
+        국내 KTX-이음 왕복·부산 지하철·공항리무진(313,900원) + 후쿠오카·다자이후·구마모토 시내버스·노면전차·공항리무진(10,430엔). 부산 도시철도 초등학생 무료 및 일본 초등 소아 50% 할인이 자동 반영되었습니다.
+      </p>
+    </div>
+  </div>
+
+  <!-- Accommodation Module -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">🏨 일자별 숙박 상세 모듈 (금액 직접 수정 가능)</div>
+      <strong style="color:var(--primary); font-size:0.95rem;" id="hotelSubtotalLabel">숙박 3박 합계: 758,178원</strong>
+    </div>
+    <div class="hotel-grid">
+      <div class="hotel-card ferry-night">
+        <span class="hotel-day">1일차 (2/21) · 선박 숙박</span>
+        <div style="font-weight:800; font-size:0.92rem;">고려훼리 뉴 카멜리아호 (선내 1박)</div>
+        <div style="font-size:0.8rem; color:var(--muted);">1등 양실(4인실) · 부산항 22:30 출항 → 하카타항 익일 07:30 입항</div>
+        <div class="hotel-price-row">
+          <span style="font-size:0.78rem; color:var(--muted);">기결제 선박 운임에 포함</span>
+          <strong style="color:var(--purple);">503,000원 (교통포함)</strong>
+        </div>
+      </div>
+
+      <div class="hotel-card">
+        <span class="hotel-day">2일차 (2/22) · 후쿠오카 1박</span>
+        <input class="hotel-input" id="h1Name" value="컴포트 호텔 하카타 (Comfort Hotel Hakata)" onchange="recalc()" />
+        <input class="hotel-sub-input" id="h1Desc" value="비즈니스 트윈/패밀리 룸 · 무료 조식 포함 · 하카타역 도보 1분" onchange="recalc()" />
+        <div class="hotel-price-row">
+          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">✓ 기결제 완료 (KRW)</span>
+          <input type="text" inputmode="numeric" id="h1Price" value="216,436" oninput="formatCurrencyInput(this)" onblur="formatCurrencyInput(this, true)" />
+        </div>
+      </div>
+
+      <div class="hotel-card">
+        <span class="hotel-day">3일차 (2/23) · 아소 료칸 1박</span>
+        <input class="hotel-input" id="h2Name" value="민슈쿠 아소젠 (Minshuku Asozen)" onchange="recalc()" />
+        <input class="hotel-sub-input" id="h2Desc" value="전통 화실 료칸 · 석식(가이세키) + 조식 포함 · 아소 오토히메" onchange="recalc()" />
+        <div class="hotel-price-row">
+          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">✓ 기결제 완료 (KRW)</span>
+          <input type="text" inputmode="numeric" id="h2Price" value="345,061" oninput="formatCurrencyInput(this)" onblur="formatCurrencyInput(this, true)" />
+        </div>
+      </div>
+
+      <div class="hotel-card">
+        <span class="hotel-day">4일차 (2/24) · 구마모토 1박</span>
+        <input class="hotel-input" id="h3Name" value="FAV 호텔 구마모토 (FAV Hotel Kumamoto)" onchange="recalc()" />
+        <input class="hotel-sub-input" id="h3Desc" value="패밀리 스위트(4인실) · 2단 베드+거실형 · 구마모토 시내 중심" onchange="recalc()" />
+        <div class="hotel-price-row">
+          <span style="font-size:0.78rem; color:var(--accent); font-weight:700;">✓ 기결제 완료 (KRW)</span>
+          <input type="text" inputmode="numeric" id="h3Price" value="196,681" oninput="formatCurrencyInput(this)" onblur="formatCurrencyInput(this, true)" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fuel Station TOP 3 Selector -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">⛽ 이동 경로 최저가 주유소 TOP 3 (클릭 시 유류비 즉시 재계산)</div>
+      <div class="opt-box">
+        <input type="checkbox" id="asoParkRoad" onchange="recalc()" />
+        <label for="asoParkRoad" style="cursor:pointer;">선택 옵션: 아소산공원도로 통행료 (+1,000엔 / 분화경계 레벨2 시 통제 운휴)</label>
+      </div>
+    </div>
+    <div class="gas-grid" id="gasGrid"></div>
+    <div class="fuel-audit-strip" id="fuelAuditStrip"></div>
+  </div>
+
+  <!-- Daily Movement & Transport Schedule -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">🗺️ 일자별 이동 경로, 유류비·통행료 및 대중교통 상세 내역</div>
+      <span style="font-size:0.8rem; color:var(--muted);">* 기결제 선박·항공은 일정 확인용으로 표시되며 총액에서 중복 합산되지 않습니다.</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>일차</th>
+            <th>구간 (출발지 → 도착지)</th>
+            <th>이동수단 및 경유지</th>
+            <th>거리 / 소요</th>
+            <th class="num">유류비</th>
+            <th class="num">통행료/기결제</th>
+            <th class="num">4인 현지합계</th>
+            <th class="num">원화 환산</th>
+          </tr>
+        </thead>
+        <tbody id="transitBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Admissions & Activities -->
+  <div class="card">
+    <div class="section-header">
+      <div class="section-title">🎟️ 관광지 입장료 및 이용료 (연령별 요금 자동 적용)</div>
+      <span style="font-size:0.8rem; color:var(--muted);">* 일본 관광시설 기준 중학생은 소인(초·중학생) 요금, 나카스 크루즈는 중학생 이상 대인 요금 적용</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>일차</th>
+            <th>방문지 명칭</th>
+            <th>권종 / 구분</th>
+            <th class="num">성인</th>
+            <th class="num">중학생</th>
+            <th class="num">초등학생</th>
+            <th class="num">4인 합계 (JPY)</th>
+            <th class="num">원화 환산</th>
+          </tr>
+        </thead>
+        <tbody id="admBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Live Field Expense Tracker Module (Phase 3 Addition) -->
+  <div class="card" id="fieldExpenseCard">
+    <div class="section-header">
+      <div class="section-title">🧾 현지 현장 지출 내역 (실시간 가계부 · 자동 저장 및 총경비 합산)</div>
+      <div class="exp-tools" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <button class="btn-sub-tool" onclick="setNowDateTime()">🕒 현재 시각 맞추기</button>
+        <button class="btn-sub-tool" onclick="exportExpensesJSON()">💾 JSON 백업 내보내기</button>
+        <button class="btn-sub-tool" onclick="document.getElementById('jsonImportInput').click()">📂 JSON 불러오기</button>
+        <input type="file" id="jsonImportInput" accept=".json" style="display:none;" onchange="importExpensesJSON(event)" />
+      </div>
+    </div>
+
+    <!-- Couple Cloud Sync Bar (Method B) -->
+    <div class="sync-panel">
+      <div class="sync-info">
+        <span class="sync-dot" id="syncDot"></span>
+        <strong id="syncStatusText">부부 클라우드 동기화: 미연결 (기기 단독 모드)</strong>
+        <span id="lastSyncTime" style="color:var(--muted); font-size:0.75rem;"></span>
+      </div>
+      <div class="sync-actions">
+        <button class="btn-sync" id="btnSyncNow" onclick="syncWithCloud()">🔄 지금 동기화</button>
+        <button class="btn-sub-tool" onclick="openSyncModal()">⚙️ 동기화 URL 설정</button>
+      </div>
+    </div>
+
+    <!-- Category Subtotal Badges -->
+    <div class="cat-summary-bar" id="expCatSummary"></div>
+
+    <!-- Quick Mobile-Friendly Input Form -->
+    <div class="expense-form-grid">
+      <div class="form-field">
+        <label for="expDay">여행 일자</label>
+        <select id="expDay">
+          <option value="1일차 (2/21)">1일차 (2/21)</option>
+          <option value="2일차 (2/22)" selected>2일차 (2/22)</option>
+          <option value="3일차 (2/23)">3일차 (2/23)</option>
+          <option value="4일차 (2/24)">4일차 (2/24)</option>
+          <option value="5일차 (2/25)">5일차 (2/25)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="expTime">지출 시각</label>
+        <input type="time" id="expTime" />
+      </div>
+      <div class="form-field">
+        <label for="expCat">카테고리</label>
+        <select id="expCat">
+          <option value="🍽️ 식사">🍽️ 식사</option>
+          <option value="🥤 물·간식·카페">🥤 물·간식·카페</option>
+          <option value="🎁 기념품·쇼핑">🎁 기념품·쇼핑</option>
+          <option value="🅿️ 주차·기타경비">🅿️ 주차·기타경비</option>
+        </select>
+      </div>
+      <div class="form-field" style="grid-column: span 2;">
+        <label for="expItem">사용처 / 품목명</label>
+        <input type="text" id="expItem" placeholder="예: 이치란 라멘, 편의점 생수, 하카타 토리몬" onkeydown="if(event.key==='Enter') addOrUpdateExpense()" />
+      </div>
+      <div class="form-field">
+        <label for="expCur">통화</label>
+        <select id="expCur">
+          <option value="JPY" selected>JPY (¥ 엔화)</option>
+          <option value="KRW">KRW (₩ 원화)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="expAmt">금액</label>
+        <input type="text" inputmode="numeric" id="expAmt" class="amt-input" placeholder="0" oninput="formatExpAmount(this)" onkeydown="if(event.key==='Enter') addOrUpdateExpense()" />
+      </div>
+      <div class="form-field">
+        <label for="expWho">입력자</label>
+        <select id="expWho" onchange="saveDefaultWho()">
+          <option value="형님">👨 형님</option>
+          <option value="와이프">👩 와이프</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label for="expPay">결제 수단</label>
+        <select id="expPay">
+          <option value="트래블월렛·카드">💳 트래블월렛·카드</option>
+          <option value="현금">💴 현금</option>
+        </select>
+      </div>
+      <div class="form-field" style="display:flex; flex-direction:row; gap:6px;">
+        <button class="btn-add-exp" id="btnAddExp" style="flex:1;" onclick="addOrUpdateExpense()">➕ 내역 추가</button>
+        <button class="btn-sub-tool" id="btnCancelEdit" style="display:none; height:36px;" onclick="cancelEditExpense()">취소</button>
+      </div>
+    </div>
+
+    <!-- Accumulated Expense List Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>일자 / 시각</th>
+            <th>입력자</th>
+            <th>카테고리</th>
+            <th>사용처 / 품목명</th>
+            <th>결제수단</th>
+            <th class="num">입력 금액</th>
+            <th class="num">원화 환산 (KRW)</th>
+            <th class="exp-actions" style="text-align:center;">관리</th>
+          </tr>
+        </thead>
+        <tbody id="expBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const GAS_STATIONS = [
+  {
+    id: 0,
+    name: "萩尾石油(株) (하기오석유)",
+    addr: "후쿠오카시 하카타구 요시즈카혼마치 3-17",
+    loc: "하카타역 인근 (렌터카 출발/반납 시 최적)",
+    price: 151,
+    date: "2026-11-22",
+    url: "https://gogo.gs/ranking/40?city%5B0%5D=40132&span=1&submit=1&members%5B0%5D=0"
+  },
+  {
+    id: 1,
+    name: "セルフ空港通店 / (有)木下石油",
+    addr: "구마모토현 기쿠요마치 카라카와 496-3",
+    loc: "아소 → 구마모토 국도 57호선 경로 상",
+    price: 157,
+    date: "2026-12-02",
+    url: "https://gogo.gs/ranking/43"
+  },
+  {
+    id: 2,
+    name: "セルフ日赤通りSS / 勝和商事(株)",
+    addr: "구마모토시 히가시구 토시마니시 4-1-7",
+    loc: "구마모토 시내 진입 경로 상",
+    price: 157,
+    date: "2026-12-02",
+    url: "https://gogo.gs/ranking/43"
+  }
+];
+
+const TRANSIT_ITEMS = [
+  {
+    day: "1일차 & 5일차",
+    route: "삼척역 ↔ 부전역 (왕복)",
+    mode: "KTX-이음",
+    type: "transit",
+    distTime: "편도 2시간 54분",
+    cur: "KRW",
+    a: 40800, m: 40800, e: 20400,
+    note: "중학생 이상 성인 운임(40,800원), 초등학생 50% 어린이 할인(20,400원) 왕복 기준. (코레일 다자녀 행복 30% 할인 적용 시 약 212,400원)",
+    url: "https://www.korail.com/ticket/discountSystem/youth"
+  },
+  {
+    day: "1일차 (2/21)",
+    route: "부전역 → 남포역",
+    mode: "부산 도시철도 1호선",
+    type: "transit",
+    distTime: "8.6km / 약 20분",
+    cur: "KRW",
+    a: 1600, m: 1050, e: 0,
+    note: "부산 교통카드 1구간 기준: 성인 1,600원, 청소년(중학생) 1,050원, 어린이(초등학생) 0원(전면 무료화 적용)",
+    url: "https://www2.humetro.busan.kr/homepage/default/page/subLocation.do?menu_no=1001010501"
+  },
+  {
+    day: "1일차 (2/21)",
+    route: "남포역 → 부산역(국제여객터미널)",
+    mode: "부산 도시철도 1호선",
+    type: "transit",
+    distTime: "2.3km / 약 4분",
+    cur: "KRW",
+    a: 1600, m: 1050, e: 0,
+    note: "부산 교통카드 1구간 기준: 성인 1,600원, 청소년 1,050원, 초등학생 무료",
+    url: "https://www2.humetro.busan.kr/homepage/default/page/subLocation.do?menu_no=1001010501"
+  },
+  {
+    day: "1일차 (2/21)",
+    route: "부산항 → 하카타항 (출국 선박)",
+    mode: "고려훼리 뉴 카멜리아호 (1등 양실)",
+    type: "prebooked",
+    distTime: "야간 선박 1박",
+    cur: "KRW",
+    fixedKrw: 503000,
+    note: "1등 양실(4인실) 기결제 완료 (승선권 420,000원 + 부두세 27,000원 + 유류할증료 56,000원). 상단 기결제 합계와 중복 계산되지 않습니다.",
+    url: "https://www.camellia-line.co.kr/"
+  },
+  {
+    day: "2일차 (2/22)",
+    route: "하카타 버스터미널 ↔ 다자이후 (왕복)",
+    mode: "니시테츠 다비토 버스",
+    type: "transit",
+    distTime: "편도 약 40분",
+    cur: "JPY",
+    a: 800, m: 800, e: 400,
+    note: "편도 대인 400엔·소아 200엔 → 왕복 대인(성인·중학생) 800엔, 소아(초등학생) 400엔. (기존 CSV 5,600엔 오기를 4인 왕복 정액 2,800엔으로 교정)",
+    url: "https://www.nishitetsu.jp/bus/rosen/dazaihu_liner/"
+  },
+  {
+    day: "2일차 (2/22)",
+    route: "구시다진자마에 → 롯폰마츠",
+    mode: "후쿠오카 시영 지하철 나나쿠마선",
+    type: "transit",
+    distTime: "4.7km / 약 11분",
+    cur: "JPY",
+    a: 260, m: 260, e: 130,
+    note: "일본 철도 규정상 중학생 이상 대인(260엔), 초등학생 소아 50%(130엔) 적용",
+    url: "https://ekitan.com/transit/fare/sf-9949/st-9470"
+  },
+  {
+    day: "2일차 (2/22)",
+    route: "롯폰마츠 → 후쿠오카 타워 남측",
+    mode: "니시테츠 시내버스",
+    type: "transit",
+    distTime: "3.6km / 약 25분",
+    cur: "JPY",
+    a: 260, m: 260, e: 130,
+    note: "후쿠오카 시내 구간 운임: 대인(성인·중학생) 260엔, 소아(초등학생) 130엔",
+    url: "https://ekitan.com/transit/bus-fare/sf-1079109/st-9470"
+  },
+  {
+    day: "2일차 (2/22)",
+    route: "후쿠오카 타워 남측 → 텐진/나카스",
+    mode: "니시테츠 시내버스",
+    type: "transit",
+    distTime: "약 22분",
+    cur: "JPY",
+    a: 260, m: 260, e: 130,
+    note: "2027.02.27 운임 개정 전 현행 시내 구간 운임(대인 260엔, 소아 130엔) 적용",
+    url: "https://www.nishitetsu.co.jp/ja/news/news20261127_1.html"
+  },
+  {
+    day: "3일차 (2/23)",
+    route: "하카타역 → 민슈쿠 아소젠 (아소 오토히메)",
+    mode: "자차(렌터카) · 후쿠오카도시고속 + 규슈고속(기타쿠마모토IC)",
+    type: "car",
+    dist: 127.0,
+    distTime: "127.0km / 2시간 33분",
+    tollJpy: 3330,
+    note: "후쿠오카 도시고속(630엔) + 규슈자동차도 기타쿠마모토 스마트IC 경유(2,700엔) = 통행료 3,330엔 + 구간 유류비",
+    url: "https://www.google.com/maps/dir/%EC%9D%BC%EB%B3%B8+%E3%80%92812-0012+Fukuoka,+Hakata+Ward,+%E5%8D%9A%E5%A4%9A%E9%A7%85%E4%B8%AD%E5%A4%AE%E8%A1%971%E2%88%921+%ED%95%98%EC%B9%B4%ED%83%80/%EC%9D%BC%EB%B3%B8+%E3%80%92869-2226+Kumamoto,+Aso,+Otohime,+1506+%EB%AF%BC%EC%8A%88%EC%BF%A0+%EC%95%84%EC%86%8C%EC%A0%A0/data=!4m14!4m13!1m5!1m1!19sChIJdbP55seRQTURkIu5RT0r4i4!2m2!1d130.4207274!2d33.589727499999995!1m5!1m1!19sChIJV-822DQnQTUR_Jg4i_aLOGY!2m2!1d131.04022229999998!2d32.9346439!3e0"
+  },
+  {
+    day: "4일차 (2/24)",
+    route: "민슈쿠 아소젠 → 다이칸보·쿠사센리 → 구마모토역",
+    mode: "자차(렌터카) · 다이칸보→쿠사센리→아소산 나카다케 화구(국도57호선)",
+    type: "car",
+    dist: 95.6,
+    distTime: "95.6km / 2시간 45분",
+    tollJpy: 0,
+    note: "국도 57호선 무료 주행 구간(통행료 0엔 + 구간 유류비). 상단 '아소산공원도로' 체크 시 1,000엔 추가 반영",
+    url: "https://www.city.aso.kumamoto.jp/tourism/spot/park_road_fee/"
+  },
+  {
+    day: "4일차 (2/24)",
+    route: "구마모토역 → 신시가이 / 가라시마초",
+    mode: "구마모토 시영 노면전차",
+    type: "transit",
+    distTime: "약 20분",
+    cur: "JPY",
+    a: 200, m: 200, e: 100,
+    note: "구마모토 시전 전 구간 균일 운임: 대인(성인·중학생) 200엔, 소아(초등학생) 100엔",
+    url: "https://www.kotsu-kumamoto.jp/one_html3/pub/default.aspx?c_id=63"
+  },
+  {
+    day: "5일차 (2/25)",
+    route: "사쿠라마치 버스터미널 → 아소 구마모토 공항",
+    mode: "구마모토 공항 리무진버스",
+    type: "transit",
+    distTime: "약 50분",
+    cur: "JPY",
+    a: 1200, m: 1200, e: 600,
+    note: "산코버스 공항 직행 리무진: 대인(성인·중학생) 1,200엔, 소아(초등학생) 600엔",
+    url: "https://www.sankobus.jp/busportal/wp-content/uploads/tariff-ap_limousine-20251001.pdf"
+  },
+  {
+    day: "5일차 (2/25)",
+    route: "구마모토공항 (KMJ) → 김해공항 (PUS)",
+    mode: "이스타항공 ZE (귀국 직항 편도)",
+    type: "prebooked",
+    distTime: "약 1시간 25분",
+    cur: "KRW",
+    fixedKrw: 883600,
+    note: "4인 편도 항공권 트립닷컴 기결제 완료 (위탁수하물 포함, 1인 평균 220,900원). 상단 기결제 합계와 중복 계산되지 않습니다.",
+    url: "https://www.eastarjet.com/"
+  },
+  {
+    day: "5일차 (2/25)",
+    route: "김해공항 → 부전역 방면",
+    mode: "부산 공항리무진 2번",
+    type: "transit",
+    distTime: "15.7km / 약 50분",
+    cur: "KRW",
+    a: 6000, m: 4800, e: 3000,
+    note: "2026.01.05 인하 요금 반영: 성인 6,000원, 청소년(중학생) 4,800원, 어린이(초등학생) 3,000원",
+    url: "https://www.k-today.com/news/articleView.html?idxno=8348"
+  }
+];
+
+const ADMISSIONS = [
+  { day: "2일차 (2/22)", name: "다자이후 텐만구 (太宰府天満宮)", cat: "경내 자유 관람", a: 0, m: 0, e: 0, note: "경내 입장 무료 (보물전 등 별도 유료관 제외)", url: "https://www.nishitetsu.jp/bus/rosen/dazaihu_liner/" },
+  { day: "2일차 (2/22)", name: "캐널시티 하카타 (CANAL CITY)", cat: "쇼핑몰 / 분수쇼", a: 0, m: 0, e: 0, note: "상가 및 정시 분수쇼 관람 무료", url: "https://canalcity.co.jp/" },
+  { day: "2일차 (2/22)", name: "후쿠오카시 과학관 (福岡市科学館)", cat: "5층 기본전시실", a: 510, m: 200, e: 200, note: "성인 510엔, 초·중학생 동일 200엔 적용", url: "https://www.fukuokacity-kagakukan.jp/use/" },
+  { day: "2일차 (2/22)", name: "시사이드 모모치 해변공원 / 마리존", cat: "해변 공원 산책", a: 0, m: 0, e: 0, note: "해변 공원 무료 개방", url: "https://www.marizon-fukuoka.jp/" },
+  { day: "2일차 (2/22)", name: "후쿠오카 타워 전망대 (Fukuoka Tower)", cat: "최상층 전망대", a: 1000, m: 500, e: 500, note: "대인(고교생 이상) 1,000엔, 초·중학생 500엔", url: "https://www.fukuokatower.co.jp/charge/" },
+  { day: "2일차 (2/22)", name: "나카스 리버 크루즈 (中洲リバークルーズ)", cat: "30분 유람 코스", a: 1500, m: 1500, e: 800, note: "중학생 이상 성인 운임 1,500엔, 소인(초등) 800엔", url: "https://river-cruise.jp/price-list/" },
+  { day: "4일차 (2/24)", name: "아소 다이칸보 전망대 (大観峰)", cat: "자연 경승지", a: 0, m: 0, e: 0, note: "자연 전망대 입장료 및 주차 무료", url: "https://kumamoto.guide/spots/detail/211" },
+  { day: "4일차 (2/24)", name: "쿠사센리가하마 (草千里ヶ浜)", cat: "화구 원지 초원", a: 0, m: 0, e: 0, note: "초원 산책 무료 (주차장 이용 시 승용차 500엔 별도)", url: "https://kumamoto.guide/spots/detail/216" },
+  { day: "4일차 (2/24)", name: "구마모토성 및 천수각 (熊本城)", cat: "일반 입원료", a: 800, m: 300, e: 300, note: "성인(고교생 이상) 800엔, 초·중학생 300엔", url: "https://kumamoto-guide.jp/spots/detail/122" },
+  { day: "4일차 (2/24)", name: "쿠마몬 스퀘어 (Kumamon Square)", cat: "캐릭터관 / 홀", a: 0, m: 0, e: 0, note: "입장 무료 (굿즈·카페 이용 별도)", url: "https://kumamoto-guide.jp/spots/detail/122" },
+  { day: "4일차 (2/24)", name: "구마모토 시청 14층 전망로비", cat: "시청 전망 로비", a: 0, m: 0, e: 0, note: "무료 개방 구마모토성 조망 포인트", url: "https://kumamoto-guide.jp/spots/detail/122" }
+];
+
+
+const EXP_STORAGE_KEY = "kyushu_2027_field_expenses_v2";
+const SYNC_CFG_KEY = "kyushu_2027_sync_config_v1";
+const EXP_CATEGORIES = ["🍽️ 식사", "🥤 물·간식·카페", "🎁 기념품·쇼핑", "🅿️ 주차·기타경비"];
+let fieldExpenses = []; // includes { id, day, time, who, cat, item, cur, amt, pay, updatedAt, deleted }
+let editingExpId = null;
+let syncConfig = { url: "", pin: "2027", defaultWho: "형님" };
+let isSyncing = false;
+
+function loadSyncConfig() {
+  try {
+    const raw = localStorage.getItem(SYNC_CFG_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      syncConfig = Object.assign({ url: "", pin: "2027", defaultWho: "형님" }, parsed);
+    }
+    // Also support ?syncUrl=...&who=... query parameter for 1-click sharing with wife!
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("syncUrl")) {
+      syncConfig.url = params.get("syncUrl").trim();
+      if (params.get("pin")) syncConfig.pin = params.get("pin").trim();
+      if (params.get("who")) syncConfig.defaultWho = params.get("who").trim();
+      localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig));
+    }
+    const whoEl = document.getElementById("expWho");
+    if (whoEl && syncConfig.defaultWho) whoEl.value = syncConfig.defaultWho;
+  } catch (e) {
+    console.warn("syncConfig load error:", e);
+  }
+  updateSyncUI();
+}
+
+function saveDefaultWho() {
+  const whoEl = document.getElementById("expWho");
+  if (whoEl) {
+    syncConfig.defaultWho = whoEl.value;
+    localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig));
+  }
+}
+
+function openSyncModal() {
+  document.getElementById("syncUrlInput").value = syncConfig.url || "";
+  document.getElementById("syncPinInput").value = syncConfig.pin || "2027";
+  document.getElementById("defaultWhoSelect").value = syncConfig.defaultWho || "형님";
+  document.getElementById("syncModal").classList.add("open");
+}
+
+function closeSyncModal() {
+  document.getElementById("syncModal").classList.remove("open");
+}
+
+function saveSyncConfig() {
+  syncConfig.url = document.getElementById("syncUrlInput").value.trim();
+  syncConfig.pin = document.getElementById("syncPinInput").value.trim() || "2027";
+  syncConfig.defaultWho = document.getElementById("defaultWhoSelect").value;
+  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig));
+  const whoEl = document.getElementById("expWho");
+  if (whoEl) whoEl.value = syncConfig.defaultWho;
+  closeSyncModal();
+  updateSyncUI();
+  if (syncConfig.url) syncWithCloud();
+}
+
+function clearSyncConfig() {
+  if (!confirm("클라우드 동기화 URL 연결을 해제하시겠습니까? (기기에 저장된 내역은 유지됩니다)")) return;
+  syncConfig.url = "";
+  localStorage.setItem(SYNC_CFG_KEY, JSON.stringify(syncConfig));
+  closeSyncModal();
+  updateSyncUI();
+}
+
+function updateSyncUI(state, msg) {
+  const dot = document.getElementById("syncDot");
+  const txt = document.getElementById("syncStatusText");
+  const timeSpan = document.getElementById("lastSyncTime");
+  if (!dot || !txt) return;
+
+  dot.className = "sync-dot";
+  if (!syncConfig.url) {
+    txt.textContent = "부부 클라우드 동기화: 미연결 (기기 단독 모드)";
+    if (timeSpan) timeSpan.textContent = "";
+    return;
+  }
+  if (state === "syncing") {
+    dot.classList.add("syncing");
+    txt.textContent = "Google Sheets와 실시간 동기화 중...";
+  } else if (state === "error") {
+    dot.classList.add("error");
+    txt.textContent = msg || "동기화 대기 (오프라인 또는 URL 확인 필요)";
+  } else {
+    dot.classList.add("connected");
+    txt.textContent = "부부 클라우드 동기화 연결됨 (Google Sheets)";
+    if (msg && timeSpan) timeSpan.textContent = msg;
+  }
+}
+
+async function syncWithCloud() {
+  if (!syncConfig.url || isSyncing) return;
+  if (!navigator.onLine) {
+    updateSyncUI("error", "오프라인 상태 · 온라인 복구 시 자동 동기화");
+    return;
+  }
+  isSyncing = true;
+  const btn = document.getElementById("btnSyncNow");
+  if (btn) btn.disabled = true;
+  updateSyncUI("syncing");
+
+  try {
+    const resp = await fetch(syncConfig.url, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "sync",
+        pin: syncConfig.pin,
+        expenses: fieldExpenses
+      })
+    });
+    const res = await resp.json();
+    if (!res.ok) throw new Error(res.error || "동기화 서버 응답 오류");
+
+    if (Array.isArray(res.expenses)) {
+      fieldExpenses = res.expenses;
+      fieldExpenses.sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
+      saveExpenses();
+      recalc();
+    }
+    const nowStr = new Date().toTimeString().slice(0, 5);
+    updateSyncUI("connected", `(최근 동기화 ${nowStr})`);
+  } catch (err) {
+    console.warn("Cloud sync error:", err);
+    updateSyncUI("error", "동기화 실패: " + err.message);
+  } finally {
+    isSyncing = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+function loadExpenses() {
+  try {
+    // Migrate from v1 key if v2 doesn't exist yet
+    const raw = localStorage.getItem(EXP_STORAGE_KEY) || localStorage.getItem("kyushu_2027_field_expenses_v1");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        fieldExpenses = parsed.map(x => Object.assign({
+          who: "형님",
+          updatedAt: Date.now(),
+          deleted: false
+        }, x));
+      }
+    }
+  } catch (e) {
+    console.warn("localStorage load error:", e);
+  }
+}
+
+function saveExpenses() {
+  try {
+    localStorage.setItem(EXP_STORAGE_KEY, JSON.stringify(fieldExpenses));
+  } catch (e) {
+    console.warn("localStorage save error:", e);
+  }
+}
+
+function setNowDateTime() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  const timeEl = document.getElementById('expTime');
+  if (timeEl) timeEl.value = `${hh}:${mm}`;
+
+  // Auto-select trip day if current date matches 2027-02-21 ~ 2027-02-25
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  const todayStr = `${y}-${m}-${d}`;
+  const dayMap = {
+    "2027-02-21": "1일차 (2/21)",
+    "2027-02-22": "2일차 (2/22)",
+    "2027-02-23": "3일차 (2/23)",
+    "2027-02-24": "4일차 (2/24)",
+    "2027-02-25": "5일차 (2/25)"
+  };
+  if (dayMap[todayStr]) {
+    document.getElementById('expDay').value = dayMap[todayStr];
+  }
+}
+
+function formatExpAmount(el) {
+  const digits = String(el.value ?? '').replace(/[^0-9]/g, '');
+  el.value = digits === '' ? '' : Number(digits).toLocaleString('ko-KR');
+}
+
+function addOrUpdateExpense() {
+  const day = document.getElementById('expDay').value;
+  const time = document.getElementById('expTime').value || "12:00";
+  const who = document.getElementById('expWho').value || syncConfig.defaultWho || "형님";
+  const cat = document.getElementById('expCat').value;
+  const item = document.getElementById('expItem').value.trim();
+  const cur = document.getElementById('expCur').value;
+  const amt = parseNum(document.getElementById('expAmt').value);
+  const pay = document.getElementById('expPay').value;
+
+  if (!item) {
+    alert("사용처 또는 품목명을 입력해 주세요.");
+    document.getElementById('expItem').focus();
+    return;
+  }
+  if (amt <= 0) {
+    alert("금액을 0보다 크게 입력해 주세요.");
+    document.getElementById('expAmt').focus();
+    return;
+  }
+
+  const nowTs = Date.now();
+  if (editingExpId) {
+    const target = fieldExpenses.find(x => x.id === editingExpId);
+    if (target) {
+      target.day = day;
+      target.time = time;
+      target.who = who;
+      target.cat = cat;
+      target.item = item;
+      target.cur = cur;
+      target.amt = amt;
+      target.pay = pay;
+      target.updatedAt = nowTs;
+      target.deleted = false;
+    }
+    editingExpId = null;
+    document.getElementById('btnAddExp').innerHTML = "➕ 내역 추가";
+    document.getElementById('btnCancelEdit').style.display = "none";
+  } else {
+    fieldExpenses.push({
+      id: nowTs.toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+      day, time, who, cat, item, cur, amt, pay,
+      updatedAt: nowTs,
+      deleted: false
+    });
+  }
+
+  fieldExpenses.sort((a, b) => (a.day + a.time).localeCompare(b.day + b.time));
+  saveExpenses();
+
+  document.getElementById('expItem').value = "";
+  document.getElementById('expAmt').value = "";
+  setNowDateTime();
+  recalc();
+  if (syncConfig.url) syncWithCloud();
+}
+
+function editExpense(id) {
+  const target = fieldExpenses.find(x => x.id === id && !x.deleted);
+  if (!target) return;
+  editingExpId = id;
+  document.getElementById('expDay').value = target.day;
+  document.getElementById('expTime').value = target.time;
+  document.getElementById('expWho').value = target.who || "형님";
+  document.getElementById('expCat').value = target.cat;
+  document.getElementById('expItem').value = target.item;
+  document.getElementById('expCur').value = target.cur;
+  document.getElementById('expAmt').value = Number(target.amt).toLocaleString('ko-KR');
+  document.getElementById('expPay').value = target.pay;
+  document.getElementById('btnAddExp').innerHTML = "💾 수정 완료";
+  document.getElementById('btnCancelEdit').style.display = "inline-flex";
+  document.getElementById('expItem').focus();
+}
+
+function cancelEditExpense() {
+  editingExpId = null;
+  document.getElementById('expItem').value = "";
+  document.getElementById('expAmt').value = "";
+  document.getElementById('btnAddExp').innerHTML = "➕ 내역 추가";
+  document.getElementById('btnCancelEdit').style.display = "none";
+  setNowDateTime();
+}
+
+function deleteExpense(id) {
+  if (!confirm("이 현장 지출 내역을 삭제하시겠습니까?")) return;
+  const target = fieldExpenses.find(x => x.id === id);
+  if (target) {
+    target.deleted = true;
+    target.updatedAt = Date.now();
+  }
+  if (editingExpId === id) cancelEditExpense();
+  saveExpenses();
+  recalc();
+  if (syncConfig.url) syncWithCloud();
+}
+
+function exportExpensesJSON() {
+  const payload = {
+    version: "kyushu-2027-v5",
+    exportedAt: new Date().toISOString(),
+    expenses: fieldExpenses
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `규슈여행_현장지출백업_${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function importExpensesJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      const list = Array.isArray(data) ? data : data.expenses;
+      if (!Array.isArray(list)) throw new Error("올바른 백업 파일 형식이 아닙니다.");
+      fieldExpenses = list;
+      saveExpenses();
+      recalc();
+      alert(`총 ${fieldExpenses.length}건의 현장 지출 내역을 성공적으로 불러왔습니다.`);
+    } catch (err) {
+      alert("JSON 불러오기 실패: " + err.message);
+    }
+    event.target.value = "";
+  };
+  reader.readAsText(file);
+}
+
+let selectedGasIdx = 0;
+let scopeMode = 'all';
+let allBasisOpen = false;
+
+function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+function parseNum(val) {
+  return Number(String(val ?? '').replace(/[^0-9.-]/g, '')) || 0;
+}
+
+function formatCurrencyInput(el, forceZero) {
+  const digits = String(el.value ?? '').replace(/[^0-9]/g, '');
+  if (digits === '') {
+    el.value = forceZero ? '0' : '';
+  } else {
+    el.value = Number(digits).toLocaleString('ko-KR');
+  }
+  recalc();
+}
+
+function setScope(mode) {
+  scopeMode = mode;
+  document.getElementById('modeAll').classList.toggle('active', mode === 'all');
+  document.getElementById('modeLocal').classList.toggle('active', mode === 'local');
+  recalc();
+}
+
+function selectGas(idx) {
+  selectedGasIdx = idx;
+  recalc();
+}
+
+function toggleBasis(id) {
+  const el = document.getElementById(id);
+  if (el) el.classList.toggle('open');
+}
+
+function toggleAllBasis() {
+  allBasisOpen = !allBasisOpen;
+  document.querySelectorAll('.basis-box').forEach(el => {
+    el.classList.toggle('open', allBasisOpen);
+  });
+}
+
+function recalc() {
+  const cA = Number(document.getElementById('cntAdult').value) || 0;
+  const cM = Number(document.getElementById('cntMiddle').value) || 0;
+  const cE = Number(document.getElementById('cntElem').value) || 0;
+  const totalPeople = Math.max(1, cA + cM + cE);
+  const exRate = Number(document.getElementById('exRate').value) || 8.2592;
+  const fuelEff = Math.max(1, Number(document.getElementById('fuelEff').value) || 18);
+  const useAsoParkRoad = document.getElementById('asoParkRoad').checked;
+
+  // Hotels
+  const h1 = parseNum(document.getElementById('h1Price').value);
+  const h2 = parseNum(document.getElementById('h2Price').value);
+  const h3 = parseNum(document.getElementById('h3Price').value);
+  const hotelTotal = h1 + h2 + h3;
+  document.getElementById('hotelSubtotalLabel').textContent = `숙박 3박 합계: ${fmt(hotelTotal)}원`;
+
+  const prebookedTransport = 503000 + 883600;
+  const prebookedTotal = prebookedTransport + hotelTotal;
+
+  // Gas stations render
+  const minGasPrice = Math.min(...GAS_STATIONS.map(g => g.price));
+  const gasGrid = document.getElementById('gasGrid');
+  gasGrid.innerHTML = GAS_STATIONS.map((g, i) => {
+    const isSel = i === selectedGasIdx;
+    const diff = g.price - minGasPrice;
+    return `
+      <div class="gas-card ${isSel ? 'selected' : ''}" onclick="selectGas(${i})">
+        <span class="gas-tag ${diff === 0 ? 'best' : 'alt'}">
+          ${diff === 0 ? '🏆 최저가 추천' : `+${diff}엔/L`} ${isSel ? '· ✓ 적용 중' : ''}
+        </span>
+        <div style="font-weight:800; font-size:0.94rem; margin-bottom:2px;">${g.name}</div>
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:2px;">${g.loc}</div>
+        <div style="font-size:0.73rem; color:var(--muted); margin-bottom:6px;">📍 ${g.addr}</div>
+        <div style="display:flex; justify-content:space-between; align-items:baseline;">
+          <strong style="font-size:1.15rem; color:${isSel ? 'var(--accent)' : 'var(--text)'};">${g.price} JPY/L</strong>
+          <span style="font-size:0.78rem; color:var(--muted);">약 ${(g.price * exRate).toFixed(1)}원/L (${g.date})</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const appliedGas = GAS_STATIONS[selectedGasIdx];
+  const appliedGasJpy = appliedGas.price;
+
+  // Transit & Car table (Fuel & Toll separated!)
+  let fuelTotalJpy = 0;
+  let fuelTotalKrw = 0;
+  let tollTotalJpy = 0;
+  let tollTotalKrw = 0;
+  let totalCarDist = 0;
+  let transitKrwTotal = 0;
+  let transitJpyOnly = 0;
+  let transitKrwOnly = 0;
+
+  const transitBody = document.getElementById('transitBody');
+  transitBody.innerHTML = TRANSIT_ITEMS.map((item, idx) => {
+    let fuelStr = "-";
+    let tollStr = "-";
+    let localStr = "-";
+    let krwVal = 0;
+    let formulaText = "";
+    let badgeHtml = "";
+
+    if (item.type === "car") {
+      totalCarDist += item.dist;
+      const liters = item.dist / fuelEff;
+      const fuelJpy = Math.round(liters * appliedGasJpy);
+      const extraToll = (item.day.includes("4일차") && useAsoParkRoad) ? 1000 : 0;
+      const tollJpy = item.tollJpy + extraToll;
+      const subJpy = fuelJpy + tollJpy;
+      const fKrw = Math.round(fuelJpy * exRate);
+      const tKrw = Math.round(tollJpy * exRate);
+      krwVal = fKrw + tKrw;
+
+      fuelTotalJpy += fuelJpy;
+      fuelTotalKrw += fKrw;
+      tollTotalJpy += tollJpy;
+      tollTotalKrw += tKrw;
+
+      fuelStr = `${fmt(fuelJpy)} JPY`;
+      tollStr = tollJpy === 0 ? "무료 (0)" : `${fmt(tollJpy)} JPY`;
+      localStr = `${fmt(subJpy)} JPY`;
+      badgeHtml = `<span class="badge badge-car">🚗 자차</span>`;
+      formulaText = `유류비 ${fmt(fuelJpy)}엔(${item.dist}km ÷ ${fuelEff}km/L = ${liters.toFixed(2)}L × ${appliedGasJpy}엔) + 통행료 ${fmt(tollJpy)}엔 = ${fmt(subJpy)}엔`;
+    } else if (item.type === "prebooked") {
+      krwVal = item.fixedKrw;
+      tollStr = `${fmt(krwVal)} KRW`;
+      localStr = `${fmt(krwVal)} KRW (기결제)`;
+      badgeHtml = `<span class="badge badge-pre">💳 기결제</span>`;
+      formulaText = `4인 일괄 기결제 확정 금액: ${fmt(krwVal)}원 (1인 평균 ${fmt(krwVal / totalPeople)}원)`;
+    } else {
+      const sumLocal = item.a * cA + item.m * cM + item.e * cE;
+      if (item.cur === "KRW") {
+        krwVal = sumLocal;
+        transitKrwOnly += sumLocal;
+        localStr = `${fmt(sumLocal)} KRW`;
+      } else {
+        krwVal = Math.round(sumLocal * exRate);
+        transitJpyOnly += sumLocal;
+        localStr = `${fmt(sumLocal)} JPY`;
+      }
+      transitKrwTotal += krwVal;
+      badgeHtml = `<span class="badge badge-transit">🚌 대중교통</span>`;
+      formulaText = `성인 ${cA}×${fmt(item.a)} + 중학생 ${cM}×${fmt(item.m)} + 초등 ${cE}×${fmt(item.e)} = ${fmt(sumLocal)} ${item.cur}`;
+    }
+
+    const boxId = `t_basis_${idx}`;
+    return `
+      <tr>
+        <td style="white-space:nowrap; font-weight:700;">${item.day}</td>
+        <td>
+          <div style="font-weight:700;">${item.route}</div>
+          <button class="basis-btn" onclick="toggleBasis('${boxId}')">산출 근거 보기 ▾</button>
+          <div class="basis-box ${allBasisOpen ? 'open' : ''}" id="${boxId}">
+            <div><strong>[계산식]</strong> ${formulaText}</div>
+            <div style="margin-top:3px;"><strong>[기준]</strong> ${item.note}</div>
+            <div style="margin-top:3px;"><strong>[출처]</strong> <a href="${item.url}" target="_blank">${item.url}</a></div>
+          </div>
+        </td>
+        <td>${badgeHtml} <span style="font-size:0.81rem; color:var(--muted);">${item.mode}</span></td>
+        <td style="white-space:nowrap; font-size:0.81rem;">${item.distTime}</td>
+        <td class="num" style="color:var(--accent);">${fuelStr}</td>
+        <td class="num">${tollStr}</td>
+        <td class="num"><strong>${localStr}</strong></td>
+        <td class="num">
+          <strong>${fmt(krwVal)}원</strong>
+          <span class="tip-icon" data-tip="${formulaText}">?</span>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  // Fuel Audit Strip
+  const totalLiters = (totalCarDist / fuelEff).toFixed(2);
+  document.getElementById('fuelAuditStrip').innerHTML = `
+    <div><strong>총 주행거리:</strong> ${totalCarDist.toFixed(1)} km (3일차 127.0km + 4일차 95.6km)</div>
+    <div><strong>예상 필요 연료량:</strong> ${totalLiters} L (연비 ${fuelEff} km/L)</div>
+    <div><strong>적용 주유소:</strong> ${appliedGas.name} (${appliedGasJpy} JPY/L)</div>
+    <div><strong>주행 유류비 소계:</strong> <span style="color:var(--accent); font-weight:800;">${fmt(fuelTotalJpy)} JPY (${fmt(fuelTotalKrw)}원)</span></div>
+  `;
+
+  // Admissions table
+  let admTotalJpy = 0;
+  let admTotalKrw = 0;
+  const admBody = document.getElementById('admBody');
+  admBody.innerHTML = ADMISSIONS.map((ad, idx) => {
+    const sumJpy = ad.a * cA + ad.m * cM + ad.e * cE;
+    const krwVal = Math.round(sumJpy * exRate);
+    admTotalJpy += sumJpy;
+    admTotalKrw += krwVal;
+    const boxId = `a_basis_${idx}`;
+    const formulaText = sumJpy === 0
+      ? "무료 개방 시설 (0엔)"
+      : `성인 ${cA}×${fmt(ad.a)}엔 + 중학생 ${cM}×${fmt(ad.m)}엔 + 초등 ${cE}×${fmt(ad.e)}엔 = ${fmt(sumJpy)}엔`;
+
+    return `
+      <tr>
+        <td style="white-space:nowrap; font-weight:700;">${ad.day}</td>
+        <td>
+          <div style="font-weight:700;">${ad.name}</div>
+          <button class="basis-btn" onclick="toggleBasis('${boxId}')">산출 근거 보기 ▾</button>
+          <div class="basis-box ${allBasisOpen ? 'open' : ''}" id="${boxId}">
+            <div><strong>[계산식]</strong> ${formulaText}</div>
+            <div style="margin-top:3px;"><strong>[안내]</strong> ${ad.note}</div>
+            <div style="margin-top:3px;"><strong>[출처]</strong> <a href="${ad.url}" target="_blank">${ad.url}</a></div>
+          </div>
+        </td>
+        <td><span class="badge ${sumJpy === 0 ? 'badge-free' : 'badge-transit'}">${ad.cat}</span></td>
+        <td class="num">${ad.a === 0 ? '무료' : fmt(ad.a) + '엔'}</td>
+        <td class="num">${ad.m === 0 ? '무료' : fmt(ad.m) + '엔'}</td>
+        <td class="num">${ad.e === 0 ? '무료' : fmt(ad.e) + '엔'}</td>
+        <td class="num"><strong>${sumJpy === 0 ? '0 JPY' : fmt(sumJpy) + ' JPY'}</strong></td>
+        <td class="num">
+          <strong>${fmt(krwVal)}원</strong>
+          <span class="tip-icon" data-tip="${formulaText}">?</span>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  // Field Expenses Table & Category Totals
+  let fieldTotalKrw = 0;
+  let fieldJpySum = 0;
+  let fieldKrwOnlySum = 0;
+  const catSums = {
+    "🍽️ 식사": { krw: 0, jpy: 0, count: 0 },
+    "🥤 물·간식·카페": { krw: 0, jpy: 0, count: 0 },
+    "🎁 기념품·쇼핑": { krw: 0, jpy: 0, count: 0 },
+    "🅿️ 주차·기타경비": { krw: 0, jpy: 0, count: 0 }
+  };
+
+  const activeExpenses = fieldExpenses.filter(x => !x.deleted);
+  const expBody = document.getElementById('expBody');
+  if (activeExpenses.length === 0) {
+    expBody.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align:center; padding:22px; color:var(--muted);">
+          아직 기록된 현지 현장 지출 내역이 없습니다. 위 입력란에서 식사·음료·기념품 지출을 추가해 보세요!
+        </td>
+      </tr>
+    `;
+  } else {
+    expBody.innerHTML = activeExpenses.map(exp => {
+      const krwVal = exp.cur === "KRW" ? exp.amt : Math.round(exp.amt * exRate);
+      fieldTotalKrw += krwVal;
+      if (exp.cur === "JPY") fieldJpySum += exp.amt;
+      else fieldKrwOnlySum += exp.amt;
+
+      if (!catSums[exp.cat]) catSums[exp.cat] = { krw: 0, jpy: 0, count: 0 };
+      catSums[exp.cat].krw += krwVal;
+      if (exp.cur === "JPY") catSums[exp.cat].jpy += exp.amt;
+      catSums[exp.cat].count += 1;
+
+      const payCls = exp.pay.includes("카드") ? "card" : "cash";
+      const whoLabel = exp.who || "형님";
+      const whoCls = whoLabel === "와이프" ? "wife" : "husband";
+      return `
+        <tr>
+          <td style="white-space:nowrap; font-weight:700;">${exp.day} <span style="color:var(--primary); font-weight:800;">${exp.time}</span></td>
+          <td style="white-space:nowrap;"><span class="who-badge ${whoCls}">${whoLabel}</span></td>
+          <td style="white-space:nowrap;"><span class="badge badge-free" style="color:var(--text);">${exp.cat}</span></td>
+          <td style="font-weight:700;">${exp.item}</td>
+          <td style="white-space:nowrap;"><span class="pay-badge ${payCls}">${exp.pay}</span></td>
+          <td class="num"><strong>${fmt(exp.amt)} ${exp.cur}</strong></td>
+          <td class="num"><strong style="color:#be123c;">${fmt(krwVal)}원</strong></td>
+          <td class="exp-actions" style="text-align:center; white-space:nowrap;">
+            <button class="btn-mini" onclick="editExpense('${exp.id}')">수정</button>
+            <button class="btn-mini del" onclick="deleteExpense('${exp.id}')">삭제</button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('expCatSummary').innerHTML = EXP_CATEGORIES.map(cat => {
+    const info = catSums[cat] || { krw: 0, jpy: 0, count: 0 };
+    return `
+      <div class="cat-pill">
+        <div>
+          <div style="font-weight:800;">${cat} <span style="font-size:0.74rem; color:var(--muted);">(${info.count}건)</span></div>
+          <div style="font-size:0.73rem; color:var(--muted);">${info.jpy > 0 ? fmt(info.jpy) + ' JPY 포함' : '지출 대기'}</div>
+        </div>
+        <strong>${fmt(info.krw)}원</strong>
+      </div>
+    `;
+  }).join('');
+
+  // KPIs & Breakdown
+  const carTotalJpy = fuelTotalJpy + tollTotalJpy;
+  const carTotalKrw = fuelTotalKrw + tollTotalKrw;
+  const localOnlyKrw = carTotalKrw + transitKrwTotal + admTotalKrw + fieldTotalKrw;
+  const grandTotalKrw = scopeMode === 'all' ? (prebookedTotal + localOnlyKrw) : localOnlyKrw;
+
+  document.getElementById('kpiTotalLabel').textContent =
+    scopeMode === 'all' ? '총 예상 경비 (기결제 + 현지 전체)' : '현지 이동 · 입장 · 현장지출 합계';
+  document.getElementById('kpiTotalKrw').textContent = `${fmt(grandTotalKrw)}원`;
+  document.getElementById('kpiPerPerson').textContent = `${totalPeople}인 기준 1인당 평균: ${fmt(grandTotalKrw / totalPeople)}원`;
+
+  document.getElementById('kpiPrebooked').textContent = `${fmt(prebookedTotal)}원`;
+  document.getElementById('kpiPrebookedSub').textContent = `선박·항공 ${fmt(prebookedTransport)}원 + 숙박 ${fmt(hotelTotal)}원`;
+
+  document.getElementById('kpiTransit').textContent = `${fmt(transitKrwTotal)}원`;
+  document.getElementById('kpiTransitSub').textContent = `국내 ${fmt(transitKrwOnly)}원 + 일본 ${fmt(transitJpyOnly)}엔`;
+  document.getElementById('cmpTransitCost').textContent = `${fmt(transitKrwTotal)}원`;
+
+  document.getElementById('kpiAdm').textContent = `${fmt(admTotalKrw)}원`;
+  document.getElementById('kpiAdmSub').textContent = `유료 4개소 합계 ${fmt(admTotalJpy)}엔 (무료 7개소)`;
+
+  document.getElementById('kpiToll').textContent = `${fmt(tollTotalKrw)}원`;
+  document.getElementById('kpiTollSub').textContent = `${fmt(tollTotalJpy)}엔 (${useAsoParkRoad ? '아소공원도로 포함' : '고속도로 통행료'})`;
+
+  document.getElementById('kpiFuel').textContent = `${fmt(fuelTotalKrw)}원`;
+  document.getElementById('kpiFuelSub').textContent = `${fmt(fuelTotalJpy)}엔 (${totalCarDist}km · ${totalLiters}L @ ${appliedGasJpy}엔)`;
+
+  document.getElementById('kpiFieldExp').textContent = `${fmt(fieldTotalKrw)}원`;
+  document.getElementById('kpiFieldExpSub').textContent = `누적 ${activeExpenses.length}건 (${fmt(fieldJpySum)}¥${fieldKrwOnlySum > 0 ? ' + ' + fmt(fieldKrwOnlySum) + '원' : ''})`;
+
+  document.getElementById('cmpCarCost').textContent = `${fmt(carTotalKrw)}원 (${fmt(carTotalJpy)}엔)`;
+  document.getElementById('cmpCarDesc').textContent =
+    `고속도로 통행료 ${fmt(tollTotalJpy)}엔(${fmt(tollTotalKrw)}원) + 주행 유류비 ${fmt(fuelTotalJpy)}엔(${fmt(fuelTotalKrw)}원). 4인 가족 기준 아소 권역 대중교통(약 14,000~16,000엔) 대비 기동성과 비용 모두 유리합니다.`;
+
+  // Stacked Bar & Legend (7 Granular Segments including Field Expenses)
+  const segments = scopeMode === 'all' ? [
+    { label: "기결제 교통(선박·항공)", val: prebookedTransport, color: "#6d28d9" },
+    { label: "기결제 숙박(3박)", val: hotelTotal, color: "#8b5cf6" },
+    { label: "대중교통 (국내·일본)", val: transitKrwTotal, color: "#1d4ed8" },
+    { label: "관광지 입장료·크루즈", val: admTotalKrw, color: "#f59e0b" },
+    { label: "자차 고속도로 통행료", val: tollTotalKrw, color: "#0f766e" },
+    { label: "자차 주행 유류비", val: fuelTotalKrw, color: "#14b8a6" },
+    { label: "현지 현장 지출(식비·쇼핑)", val: fieldTotalKrw, color: "#e11d48" }
+  ] : [
+    { label: "대중교통 (국내·일본)", val: transitKrwTotal, color: "#1d4ed8" },
+    { label: "관광지 입장료·크루즈", val: admTotalKrw, color: "#f59e0b" },
+    { label: "자차 고속도로 통행료", val: tollTotalKrw, color: "#0f766e" },
+    { label: "자차 주행 유류비", val: fuelTotalKrw, color: "#14b8a6" },
+    { label: "현지 현장 지출(식비·쇼핑)", val: fieldTotalKrw, color: "#e11d48" }
+  ];
+
+  const baseSum = Math.max(1, segments.reduce((acc, s) => acc + s.val, 0));
+  document.getElementById('stackedBar').innerHTML = segments.map(s => {
+    const pct = (s.val / baseSum * 100).toFixed(1);
+    return `<div class="bar-seg" style="width:${pct}%; background:${s.color};" title="${s.label}: ${fmt(s.val)}원 (${pct}%)"></div>`;
+  }).join('');
+
+  document.getElementById('legendGrid').innerHTML = segments.map(s => {
+    const pct = (s.val / baseSum * 100).toFixed(1);
+    return `
+      <div class="legend-item">
+        <div class="legend-left"><span class="dot" style="background:${s.color};"></span>${s.label}</div>
+        <div><strong>${fmt(s.val)}원</strong> <span style="color:var(--muted);">(${pct}%)</span></div>
+      </div>
+    `;
+  }).join('');
+}
+
+function exportCSV() {
+  const cA = Number(document.getElementById('cntAdult').value) || 0;
+  const cM = Number(document.getElementById('cntMiddle').value) || 0;
+  const cE = Number(document.getElementById('cntElem').value) || 0;
+  const exRate = Number(document.getElementById('exRate').value) || 8.2592;
+  const fuelEff = Number(document.getElementById('fuelEff').value) || 18;
+  const appliedGas = GAS_STATIONS[selectedGasIdx];
+
+  const rows = [
+    ["[2027 일본 규슈 가족여행 경비 예산산출서 - 2차 보완 완성본]"],
+    ["여행기간", "2027.02.21 ~ 2027.02.25 (4박 5일)", "인원구성", `성인 ${cA}명, 중학생 ${cM}명, 초등학생 ${cE}명`, "적용환율", exRate, "기준연비(km/L)", fuelEff, "적용주유소", `${appliedGas.name} (${appliedGas.price} JPY/L)`],
+    [],
+    ["[1. 숙박 내역 (KRW)]"],
+    ["일차", "숙소명", "객실 및 식사 조건", "결제금액(원)"],
+    ["2일차 (2/22)", document.getElementById('h1Name').value, document.getElementById('h1Desc').value, parseNum(document.getElementById('h1Price').value)],
+    ["3일차 (2/23)", document.getElementById('h2Name').value, document.getElementById('h2Desc').value, parseNum(document.getElementById('h2Price').value)],
+    ["4일차 (2/24)", document.getElementById('h3Name').value, document.getElementById('h3Desc').value, parseNum(document.getElementById('h3Price').value)],
+    [],
+    ["[2. 일자별 이동, 유류비, 통행료 및 대중교통 내역]"],
+    ["일차", "구간", "이동수단 및 경유지", "거리/소요", "통화", "유류비", "통행료/기결제", "현지합계", "원화환산(KRW)", "산출근거", "출처URL"]
+  ];
+
+  TRANSIT_ITEMS.forEach(item => {
+    let cur = item.cur || "JPY";
+    let fuelAmt = 0;
+    let tollAmt = 0;
+    let localAmt = 0;
+    let krwAmt = 0;
+    if (item.type === "car") {
+      const liters = item.dist / fuelEff;
+      fuelAmt = Math.round(liters * appliedGas.price);
+      const extraToll = (item.day.includes("4일차") && document.getElementById('asoParkRoad').checked) ? 1000 : 0;
+      tollAmt = item.tollJpy + extraToll;
+      localAmt = fuelAmt + tollAmt;
+      krwAmt = Math.round(localAmt * exRate);
+    } else if (item.type === "prebooked") {
+      cur = "KRW";
+      tollAmt = item.fixedKrw;
+      localAmt = item.fixedKrw;
+      krwAmt = item.fixedKrw;
+    } else {
+      localAmt = item.a * cA + item.m * cM + item.e * cE;
+      krwAmt = cur === "KRW" ? localAmt : Math.round(localAmt * exRate);
+    }
+    rows.push([item.day, item.route, item.mode, item.distTime, cur, fuelAmt, tollAmt, localAmt, krwAmt, item.note, item.url]);
+  });
+
+  rows.push([]);
+  rows.push(["[3. 관광지 입장료 및 이용료 내역]"]);
+  rows.push(["일차", "방문지명", "권종", "성인단가(JPY)", "중학생단가(JPY)", "초등단가(JPY)", "합계(JPY)", "원화환산(KRW)", "비고", "출처URL"]);
+
+  ADMISSIONS.forEach(ad => {
+    const sumJpy = ad.a * cA + ad.m * cM + ad.e * cE;
+    const krwAmt = Math.round(sumJpy * exRate);
+    rows.push([ad.day, ad.name, ad.cat, ad.a, ad.m, ad.e, sumJpy, krwAmt, ad.note, ad.url]);
+  });
+
+  rows.push([]);
+  rows.push(["[4. 현지 현장 지출 내역 (부부 실시간 가계부)]"]);
+  rows.push(["일자", "지출시각", "입력자", "카테고리", "사용처/품목명", "결제수단", "통화", "입력금액", "원화환산(KRW)"]);
+  fieldExpenses.filter(x => !x.deleted).forEach(exp => {
+    const krwVal = exp.cur === "KRW" ? exp.amt : Math.round(exp.amt * exRate);
+    rows.push([exp.day, exp.time, exp.who || "형님", exp.cat, exp.item, exp.pay, exp.cur, exp.amt, krwVal]);
+  });
+
+  const csvContent = "\uFEFF" + rows.map(r =>
+    r.map(cell => `"${String(cell ?? '').replace(/"/g, '""')}"`).join(",")
+  ).join("\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "2027_일본_규슈_가족여행_경비_예산산출서_3차확장완성본-v5.csv";
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+loadExpenses();
+loadSyncConfig();
+setNowDateTime();
+recalc();
+if (syncConfig.url) { setTimeout(syncWithCloud, 500); }
+</script>
+
+
+<!-- Cloud Sync Settings Modal -->
+<div class="modal-backdrop" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal-box">
+    <h3>☁️ 부부 실시간 지출 동기화 설정 (Google Sheets 연동)</h3>
+    <p>형님 Google 계정에 배포한 <strong>Google Apps Script 웹 앱 URL</strong>을 입력하시면, 형님과 형수님 폰에 입력된 모든 현장 지출 내역이 양쪽에 실시간으로 합산·동기화됩니다.</p>
+    <div class="modal-field">
+      <label for="syncUrlInput">Google Apps Script 웹 앱 URL (https://script.google.com/macros/s/.../exec)</label>
+      <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/XXXXX/exec" />
+    </div>
+    <div class="modal-field">
+      <label for="syncPinInput">부부 공유 보안 PIN (선택 · 스크립트에 설정한 비밀번호와 동일하게 입력)</label>
+      <input type="text" id="syncPinInput" placeholder="예: 2027" value="2027" />
+    </div>
+    <div class="modal-field">
+      <label for="defaultWhoSelect">이 스마트폰 기본 사용자</label>
+      <select id="defaultWhoSelect">
+        <option value="형님">👨 형님 (남편 폰)</option>
+        <option value="와이프">👩 와이프 (아내 폰)</option>
+      </select>
+    </div>
+    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:10px; font-size:0.77rem; color:var(--muted);">
+      💡 <strong>팁:</strong> 한 번 저장해 두시면 이후에는 앱을 열 때와 지출을 추가·수정·삭제할 때마다 자동으로 Google Sheets와 동기화됩니다. 일본 현지에서 비행기 모드일 때는 폰에 먼저 저장된 후 온라인 복구 시 자동 업로드됩니다.
+    </div>
+    <div class="modal-footer">
+      <button class="btn-sub-tool" onclick="clearSyncConfig()" style="margin-right:auto; color:#be123c;">연결 해제</button>
+      <button class="btn-sub-tool" onclick="closeSyncModal()">취소</button>
+      <button class="btn-sync" onclick="saveSyncConfig()">저장 및 즉시 동기화</button>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Quick Add Button for One-Handed Mobile Use -->
+<button class="fab-quick-add" onclick="scrollToQuickExpense()" aria-label="빠른 지출 입력">
+  <span style="font-size:1.15rem; line-height:1;">＋</span> 빠른 지출 입력
+</button>
+
+<script>
+function scrollToQuickExpense() {
+  const card = document.getElementById('fieldExpenseCard');
+  if (card) {
+    setNowDateTime();
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => {
+      const itemInput = document.getElementById('expItem');
+      if (itemInput) itemInput.focus();
+    }, 350);
+  }
+}
+
+function updateNetworkStatus() {
+  const pill = document.getElementById('pwaStatusPill');
+  if (!pill) return;
+  if (navigator.onLine) {
+    pill.textContent = '🟢 온라인 연결됨 · 오프라인 캐시 동기화 완료';
+  } else {
+    pill.textContent = '✈️ 오프라인(비행기 모드) 작동 중 · 기기 내 자동 저장';
+    pill.style.background = 'rgba(245, 158, 11, 0.25)';
+    pill.style.color = '#fde68a';
+    pill.style.borderColor = 'rgba(245, 158, 11, 0.5)';
+  }
+}
+window.addEventListener('online', () => { updateNetworkStatus(); if (syncConfig.url) syncWithCloud(); });
+window.addEventListener('offline', updateNetworkStatus);
+updateNetworkStatus();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg => console.log('SW registered:', reg.scope))
+      .catch(err => console.warn('SW registration failed:', err));
+  });
+}
+</script>
+</body>
+</html>
