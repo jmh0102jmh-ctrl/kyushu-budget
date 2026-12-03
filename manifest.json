@@ -1,14 +1,13 @@
 {
-  "name": "여행경비표 · 2027 일본 규슈 가족여행 예산산출서",
+  "name": "여행경비표 · 2027 규슈 가족여행 가계부",
   "short_name": "여행경비표",
-  "description": "2027 일본 규슈 4박 5일 가족여행 사전 예산 산출 및 부부 실시간 지출 가계부 앱",
+  "description": "2027 일본 규슈 가족여행 부부 실시간 동기화 경비 계산기 및 현장 가계부",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#f4f6fa",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
   "theme_color": "#0f172a",
-  "lang": "ko",
   "icons": [
     {
       "src": "./icon-192.png",
