@@ -980,6 +980,259 @@
     [data-mtab] { display: block !important; }
   }
 
+
+  /* =========================================================
+     v6: Explicit Mobile/Desktop Mode Toggle + Extra-Large Font
+     ========================================================= */
+  .mode-switch-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(15, 23, 42, 0.55);
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    padding: 4px 6px;
+    border-radius: 10px;
+  }
+  .mode-switch-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .mode-switch-btn.active {
+    background: #10b981;
+    color: #ffffff;
+  }
+
+  /* When html has class .view-desktop: Show full dashboard (PC / Tablet) */
+  html.view-desktop [data-mtab] { display: block !important; }
+  html.view-desktop .mobile-bottom-nav { display: none !important; }
+
+  /* When html has class .view-mobile: Show 4-tab view + Extra Large Typography */
+  html.view-mobile { font-size: 22px !important; }
+  html.view-mobile.fs-normal { font-size: 20px !important; }
+  html.view-mobile.fs-large { font-size: 22.5px !important; }
+  html.view-mobile.fs-xlarge { font-size: 25.5px !important; }
+
+  html.view-mobile body {
+    padding: 8px 10px 104px 10px !important;
+    line-height: 1.55 !important;
+    background: #eef2f6;
+  }
+  html.view-mobile .container { max-width: 100% !important; }
+  html.view-mobile .header {
+    padding: 14px !important;
+    margin-bottom: 10px !important;
+    border-radius: 14px !important;
+  }
+  html.view-mobile .header-title h1 { font-size: 1.12rem !important; line-height: 1.32 !important; }
+  html.view-mobile .header-title p { font-size: 0.76rem !important; }
+  html.view-mobile .header-meta { display: none !important; }
+  html.view-mobile .pwa-status-pill { font-size: 0.7rem !important; padding: 4px 8px !important; }
+
+  html.view-mobile .toolbar { width: 100%; gap: 6px !important; margin-top: 6px; }
+  html.view-mobile .mode-switch-bar,
+  html.view-mobile .font-scale-bar { width: 100%; justify-content: space-between; }
+  html.view-mobile .mode-switch-btn,
+  html.view-mobile .font-scale-btn { flex: 1; font-size: 0.78rem !important; padding: 6px 4px !important; }
+  html.view-mobile .toolbar .btn { flex: 1 1 30%; font-size: 0.72rem !important; padding: 8px 4px !important; }
+
+  /* Strictly hide non-active tabs in mobile mode */
+  html.view-mobile [data-mtab] { display: none !important; }
+  html.view-mobile [data-mtab].mtab-active { display: block !important; }
+
+  /* Large 1-column cards in mobile mode */
+  html.view-mobile .kpi-grid,
+  html.view-mobile .legend-grid,
+  html.view-mobile .hotel-grid,
+  html.view-mobile .gas-grid,
+  html.view-mobile .compare-grid,
+  html.view-mobile .cat-summary-bar,
+  html.view-mobile .expense-form-grid {
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+  html.view-mobile .kpi-card.highlight,
+  html.view-mobile .expense-form-grid .form-field[style*="span 2"],
+  html.view-mobile .expense-form-grid .form-field:last-child {
+    grid-column: span 1 !important;
+  }
+
+  html.view-mobile .kpi-card { padding: 15px !important; }
+  html.view-mobile .kpi-title { font-size: 0.85rem !important; }
+  html.view-mobile .kpi-value { font-size: 1.38rem !important; font-weight: 900 !important; }
+  html.view-mobile .kpi-card.highlight .kpi-value { font-size: 1.62rem !important; }
+  html.view-mobile .kpi-sub { font-size: 0.78rem !important; }
+
+  html.view-mobile .control-bar { padding: 14px !important; gap: 10px !important; }
+  html.view-mobile .control-label { font-size: 0.88rem !important; width: 100%; }
+  html.view-mobile .pill-input { flex: 1 1 100% !important; font-size: 0.92rem !important; padding: 9px 12px !important; }
+  html.view-mobile .pill-input input { width: 76px !important; font-size: 1rem !important; padding: 5px 8px !important; }
+  html.view-mobile .switch-wrap { flex-direction: column; width: 100%; gap: 4px; }
+  html.view-mobile .switch-btn { width: 100%; padding: 10px !important; font-size: 0.86rem !important; }
+
+  html.view-mobile .card { padding: 14px !important; margin-bottom: 12px !important; }
+  html.view-mobile .section-title { font-size: 1.04rem !important; line-height: 1.35 !important; }
+  html.view-mobile .legend-item { font-size: 0.86rem !important; padding: 10px !important; }
+
+  /* Convert tables to large mobile cards */
+  html.view-mobile .table-wrap { overflow-x: visible !important; }
+  html.view-mobile table,
+  html.view-mobile thead,
+  html.view-mobile tbody,
+  html.view-mobile th,
+  html.view-mobile td,
+  html.view-mobile tr { display: block !important; width: 100% !important; }
+  html.view-mobile thead { display: none !important; }
+  html.view-mobile tbody tr {
+    background: #ffffff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 13px;
+    margin-bottom: 11px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+  }
+  html.view-mobile tbody td {
+    border-bottom: 1px dashed #e2e8f0;
+    padding: 7px 0 !important;
+    text-align: left !important;
+    white-space: normal !important;
+    font-size: 0.92rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+  }
+  html.view-mobile tbody td:last-child { border-bottom: none !important; }
+  html.view-mobile tbody td::before {
+    content: attr(data-label);
+    font-weight: 800;
+    color: #475569;
+    font-size: 0.76rem;
+  }
+  html.view-mobile tbody td[colspan]::before { display: none !important; }
+
+  html.view-mobile .form-field label { font-size: 0.86rem !important; }
+  html.view-mobile .form-field input,
+  html.view-mobile .form-field select,
+  html.view-mobile .hotel-input,
+  html.view-mobile .hotel-sub-input,
+  html.view-mobile .hotel-price-row input {
+    font-size: 1rem !important;
+    padding: 10px 12px !important;
+    min-height: 48px !important;
+  }
+  html.view-mobile .btn-add-exp { height: 52px !important; font-size: 1rem !important; }
+  html.view-mobile .btn-mini { padding: 8px 14px !important; font-size: 0.86rem !important; }
+  html.view-mobile .basis-btn { font-size: 0.84rem !important; padding: 7px 12px !important; }
+  html.view-mobile .basis-box { font-size: 0.84rem !important; }
+  html.view-mobile .fab-quick-add { display: none !important; }
+
+  html.view-mobile .mobile-bottom-nav {
+    display: flex !important;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1500;
+    background: #0f172a;
+    border-top: 2px solid #334155;
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.28);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)) 4px;
+  }
+  html.view-mobile .m-nav-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  html.view-mobile .m-nav-btn .m-ico { font-size: 1.15rem; line-height: 1.1; }
+  html.view-mobile .m-nav-btn .m-lbl { font-size: 0.72rem; font-weight: 800; }
+  html.view-mobile .m-nav-btn.active { background: #1d4ed8; color: #ffffff; }
+
+
+  /* =========================================================
+     v7: Top Sticky 4-Page Tab Bar + Extra-Large Mobile Fonts
+     ========================================================= */
+  .mobile-top-nav { display: none; }
+  html.view-desktop .mobile-top-nav { display: none !important; }
+
+  html.view-mobile { font-size: 24px !important; }
+  html.view-mobile.fs-normal { font-size: 22px !important; }
+  html.view-mobile.fs-large { font-size: 24.5px !important; }
+  html.view-mobile.fs-xlarge { font-size: 27.5px !important; }
+
+  html.view-mobile body {
+    padding: 8px 10px 36px 10px !important;
+  }
+
+  html.view-mobile .mobile-top-nav {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    position: sticky;
+    top: 4px;
+    z-index: 1600;
+    background: #0f172a;
+    padding: 6px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+    border: 1.5px solid #334155;
+  }
+  html.view-mobile .mobile-top-nav .m-nav-btn {
+    border: none;
+    background: #1e293b;
+    color: #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 9px 2px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  html.view-mobile .mobile-top-nav .m-nav-btn .m-ico {
+    font-size: 1.2rem;
+    line-height: 1.1;
+  }
+  html.view-mobile .mobile-top-nav .m-nav-btn .m-lbl {
+    font-size: 0.72rem;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+  html.view-mobile .mobile-top-nav .m-nav-btn.active {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.5);
+  }
+
+  /* Make page header & controls ultra-readable on smartphone */
+  html.view-mobile .header-title h1 { font-size: 1.14rem !important; }
+  html.view-mobile .kpi-value { font-size: 1.42rem !important; }
+  html.view-mobile .kpi-card.highlight .kpi-value { font-size: 1.65rem !important; }
+  html.view-mobile tbody td { font-size: 0.94rem !important; }
+
+  @media print {
+    .mobile-top-nav { display: none !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -988,12 +1241,16 @@
   <!-- Header -->
   <div class="header">
     <div class="header-title">
-      <h1>🇯🇵 2027 일본 규슈 가족여행 경비 예산산출서 (부부 실시간 동기화 PWA)</h1>
+      <h1>🇯🇵 2027 일본 규슈 가족여행 경비 예산산출서 (v7)</h1>
       <p>일정: 2027.02.21(일) ~ 02.25(목) [4박 5일] · 삼척 ↔ 부산 ↔ 후쿠오카 · 아소 · 구마모토</p>
       <div class="header-meta">기준: 2026-12-03 Google Finance 환율(100엔=825.92원) · 렌터카 소형 가솔린(토요타 야리스/혼다 피트 실연비 18km/L)</div>
       <div class="pwa-status-pill" id="pwaStatusPill">📱 PWA 앱 모드 준비 · 오프라인 자동 저장 지원</div>
     </div>
     <div class="toolbar">
+      <div class="mode-switch-bar" aria-label="화면 보기 모드">
+        <button class="mode-switch-btn" id="btnViewMobile" onclick="setViewMode('mobile')">📱 스마트폰 탭보기</button>
+        <button class="mode-switch-btn" id="btnViewDesktop" onclick="setViewMode('desktop')">🖥️ PC·태블릿 전체</button>
+      </div>
       <div class="font-scale-bar" aria-label="글자 크기 조절">
         <span style="font-size:0.76rem; color:#cbd5e1; font-weight:700; padding-left:4px;">가</span>
         <button class="font-scale-btn" id="fsNormal" onclick="setFontScale('normal')">보통</button>
@@ -1005,6 +1262,27 @@
       <button class="btn btn-print" onclick="window.print()">🖨️ 인쇄/PDF</button>
     </div>
   </div>
+
+
+  <!-- Sticky Top 4-Page Navigation Bar (Smartphone Mode) -->
+  <nav class="mobile-top-nav" aria-label="스마트폰 페이지 선택">
+    <button class="m-nav-btn active" id="mnav-summary" onclick="switchMobileTab('summary')">
+      <span class="m-ico">📊</span>
+      <span class="m-lbl">1.예산총괄</span>
+    </button>
+    <button class="m-nav-btn" id="mnav-expense" onclick="switchMobileTab('expense')">
+      <span class="m-ico">🧾</span>
+      <span class="m-lbl">2.현장가계부</span>
+    </button>
+    <button class="m-nav-btn" id="mnav-transit" onclick="switchMobileTab('transit')">
+      <span class="m-ico">🚗</span>
+      <span class="m-lbl">3.이동·주유</span>
+    </button>
+    <button class="m-nav-btn" id="mnav-stay" onclick="switchMobileTab('stay')">
+      <span class="m-ico">🏨</span>
+      <span class="m-lbl">4.숙박·입장</span>
+    </button>
+  </nav>
 
   <!-- Control Bar -->
   <div class="control-bar" data-mtab="summary">
@@ -2290,6 +2568,28 @@ function exportCSV() {
 }
 
 
+
+const VIEW_MODE_KEY = "kyushu_2027_view_mode_v1";
+function setViewMode(mode) {
+  const root = document.documentElement;
+  root.classList.remove("view-mobile", "view-desktop");
+  root.classList.add("view-" + mode);
+  localStorage.setItem(VIEW_MODE_KEY, mode);
+  const bMob = document.getElementById("btnViewMobile");
+  const bDesk = document.getElementById("btnViewDesktop");
+  if (bMob) bMob.classList.toggle("active", mode === "mobile");
+  if (bDesk) bDesk.classList.toggle("active", mode === "desktop");
+}
+(function initViewMode() {
+  const saved = localStorage.getItem(VIEW_MODE_KEY);
+  if (saved === "mobile" || saved === "desktop") {
+    setViewMode(saved);
+  } else {
+    const isPhone = /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent) || window.innerWidth <= 820;
+    setViewMode(isPhone ? "mobile" : "desktop");
+  }
+})();
+
 const FONT_SCALE_KEY = "kyushu_2027_font_scale_v1";
 function setFontScale(mode) {
   const root = document.documentElement;
@@ -2320,7 +2620,7 @@ function switchMobileTab(tabName) {
     btn.classList.toggle('active', btn.id === 'mnav-' + tabName);
   });
   localStorage.setItem(MOBILE_TAB_KEY, tabName);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const navEl = document.querySelector('.mobile-top-nav'); if (navEl && window.scrollY > navEl.offsetTop) { navEl.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   if (tabName === 'expense') {
     setNowDateTime();
   }
@@ -2412,25 +2712,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
-<!-- Smartphone Dedicated 4-Tab Bottom Navigation Bar -->
-<nav class="mobile-bottom-nav" aria-label="스마트폰 분야별 메뉴">
-  <button class="m-nav-btn active" id="mnav-summary" onclick="switchMobileTab('summary')">
-    <span class="m-ico">📊</span>
-    <span class="m-lbl">예산총괄</span>
-  </button>
-  <button class="m-nav-btn" id="mnav-expense" onclick="switchMobileTab('expense')">
-    <span class="m-ico">🧾</span>
-    <span class="m-lbl">현장가계부</span>
-  </button>
-  <button class="m-nav-btn" id="mnav-transit" onclick="switchMobileTab('transit')">
-    <span class="m-ico">🚗</span>
-    <span class="m-lbl">이동·주유</span>
-  </button>
-  <button class="m-nav-btn" id="mnav-stay" onclick="switchMobileTab('stay')">
-    <span class="m-ico">🏨</span>
-    <span class="m-lbl">숙박·입장</span>
-  </button>
-</nav>
+
 
 </body>
 </html>
