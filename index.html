@@ -691,6 +691,114 @@
     .sync-panel, .modal-backdrop { display: none !important; }
   }
 
+
+  /* Mobile Readability & Font Scale Upgrade (v4) */
+  .font-scale-bar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+  .font-scale-btn {
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .font-scale-btn.active {
+    background: #ffffff;
+    color: #0f172a;
+  }
+
+  /* Scale classes applied to html root */
+  html.fs-large { font-size: 18px; }
+  html.fs-xlarge { font-size: 20px; }
+
+  @media (max-width: 768px) {
+    html { font-size: 17.5px; } /* Default larger base font on smartphones */
+    html.fs-normal { font-size: 16px; }
+    html.fs-large { font-size: 18.5px; }
+    html.fs-xlarge { font-size: 20.5px; }
+
+    body { padding: 10px 10px 92px 10px; line-height: 1.55; }
+    .header { padding: 16px; }
+    .header-title h1 { font-size: 1.18rem; line-height: 1.35; }
+    .header-title p { font-size: 0.86rem; }
+    .header-meta { font-size: 0.8rem; }
+    .pwa-status-pill { font-size: 0.78rem; padding: 5px 10px; }
+
+    .section-title { font-size: 1.08rem; }
+    .kpi-title { font-size: 0.84rem; }
+    .kpi-value { font-size: 1.24rem; }
+    .kpi-card.highlight .kpi-value { font-size: 1.46rem; }
+    .kpi-sub { font-size: 0.8rem; }
+
+    .legend-item { font-size: 0.88rem; padding: 10px 12px; }
+    .compare-card p { font-size: 0.88rem !important; }
+    .gas-card { padding: 15px; }
+
+    /* Convert wide tables into readable mobile cards on phones! */
+    .table-wrap { overflow-x: visible; }
+    table, thead, tbody, th, td, tr { display: block; width: 100%; }
+    thead { display: none; }
+    tbody tr {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 11px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    tbody td {
+      border-bottom: 1px dashed #e2e8f0;
+      padding: 7px 0;
+      text-align: left !important;
+      white-space: normal !important;
+      font-size: 0.94rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    tbody td:last-child { border-bottom: none; padding-bottom: 2px; }
+    tbody td::before {
+      content: attr(data-label);
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.82rem;
+      flex-shrink: 0;
+      min-width: 82px;
+    }
+    /* Full-width cells for route/title/empty rows */
+    tbody td.mobile-full {
+      display: block;
+    }
+    tbody td.mobile-full::before {
+      display: block;
+      margin-bottom: 3px;
+    }
+    tbody td[colspan] {
+      display: block;
+      text-align: center !important;
+    }
+    tbody td[colspan]::before { display: none; }
+
+    .basis-btn { font-size: 0.82rem; padding: 6px 10px; margin-top: 6px; }
+    .basis-box { font-size: 0.86rem; line-height: 1.5; }
+    .btn-mini { padding: 6px 12px; font-size: 0.84rem; }
+    .cat-pill { font-size: 0.9rem; padding: 12px; }
+    .cat-pill strong { font-size: 1rem; }
+    .sync-info { font-size: 0.88rem; }
+    .btn-sync, .btn-sub-tool { font-size: 0.84rem; padding: 8px 12px; }
+  }
+
 </style>
 </head>
 <body>
@@ -705,9 +813,15 @@
       <div class="pwa-status-pill" id="pwaStatusPill">📱 PWA 앱 모드 준비 · 오프라인 자동 저장 지원</div>
     </div>
     <div class="toolbar">
-      <button class="btn btn-toggle-all" onclick="toggleAllBasis()">📑 전체 산출 근거 펼치기/접기</button>
-      <button class="btn btn-csv" onclick="exportCSV()">📊 엑셀(.xlsx)용 CSV 내보내기</button>
-      <button class="btn btn-print" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+      <div class="font-scale-bar" aria-label="글자 크기 조절">
+        <span style="font-size:0.76rem; color:#cbd5e1; font-weight:700; padding-left:4px;">가</span>
+        <button class="font-scale-btn" id="fsNormal" onclick="setFontScale('normal')">보통</button>
+        <button class="font-scale-btn active" id="fsLarge" onclick="setFontScale('large')">크게</button>
+        <button class="font-scale-btn" id="fsXlarge" onclick="setFontScale('xlarge')">아주크게</button>
+      </div>
+      <button class="btn btn-toggle-all" onclick="toggleAllBasis()">📑 전체 근거</button>
+      <button class="btn btn-csv" onclick="exportCSV()">📊 CSV 저장</button>
+      <button class="btn btn-print" onclick="window.print()">🖨️ 인쇄/PDF</button>
     </div>
   </div>
 
@@ -1708,9 +1822,9 @@ function recalc() {
     const boxId = `t_basis_${idx}`;
     return `
       <tr>
-        <td style="white-space:nowrap; font-weight:700;">${item.day}</td>
-        <td>
-          <div style="font-weight:700;">${item.route}</div>
+        <td data-label="일차" style="white-space:nowrap; font-weight:700;">${item.day}</td>
+        <td data-label="이동 구간" class="mobile-full">
+          <div style="font-weight:800; font-size:1rem;">${item.route}</div>
           <button class="basis-btn" onclick="toggleBasis('${boxId}')">산출 근거 보기 ▾</button>
           <div class="basis-box ${allBasisOpen ? 'open' : ''}" id="${boxId}">
             <div><strong>[계산식]</strong> ${formulaText}</div>
@@ -1718,14 +1832,14 @@ function recalc() {
             <div style="margin-top:3px;"><strong>[출처]</strong> <a href="${item.url}" target="_blank">${item.url}</a></div>
           </div>
         </td>
-        <td>${badgeHtml} <span style="font-size:0.81rem; color:var(--muted);">${item.mode}</span></td>
-        <td style="white-space:nowrap; font-size:0.81rem;">${item.distTime}</td>
-        <td class="num" style="color:var(--accent);">${fuelStr}</td>
-        <td class="num">${tollStr}</td>
-        <td class="num"><strong>${localStr}</strong></td>
-        <td class="num">
-          <strong>${fmt(krwVal)}원</strong>
-          <span class="tip-icon" data-tip="${formulaText}">?</span>
+        <td data-label="이동수단"><span>${badgeHtml} <span style="color:var(--muted);">${item.mode}</span></span></td>
+        <td data-label="거리/소요" style="white-space:nowrap;">${item.distTime}</td>
+        <td data-label="유류비" class="num" style="color:var(--accent);">${fuelStr}</td>
+        <td data-label="통행료/기결제" class="num">${tollStr}</td>
+        <td data-label="4인 현지합계" class="num"><strong>${localStr}</strong></td>
+        <td data-label="원화 환산" class="num">
+          <span><strong style="color:var(--primary); font-size:1.02rem;">${fmt(krwVal)}원</strong>
+          <span class="tip-icon" data-tip="${formulaText}">?</span></span>
         </td>
       </tr>
     `;
@@ -1756,9 +1870,9 @@ function recalc() {
 
     return `
       <tr>
-        <td style="white-space:nowrap; font-weight:700;">${ad.day}</td>
-        <td>
-          <div style="font-weight:700;">${ad.name}</div>
+        <td data-label="일차" style="white-space:nowrap; font-weight:700;">${ad.day}</td>
+        <td data-label="방문지" class="mobile-full">
+          <div style="font-weight:800; font-size:1rem;">${ad.name}</div>
           <button class="basis-btn" onclick="toggleBasis('${boxId}')">산출 근거 보기 ▾</button>
           <div class="basis-box ${allBasisOpen ? 'open' : ''}" id="${boxId}">
             <div><strong>[계산식]</strong> ${formulaText}</div>
@@ -1766,14 +1880,14 @@ function recalc() {
             <div style="margin-top:3px;"><strong>[출처]</strong> <a href="${ad.url}" target="_blank">${ad.url}</a></div>
           </div>
         </td>
-        <td><span class="badge ${sumJpy === 0 ? 'badge-free' : 'badge-transit'}">${ad.cat}</span></td>
-        <td class="num">${ad.a === 0 ? '무료' : fmt(ad.a) + '엔'}</td>
-        <td class="num">${ad.m === 0 ? '무료' : fmt(ad.m) + '엔'}</td>
-        <td class="num">${ad.e === 0 ? '무료' : fmt(ad.e) + '엔'}</td>
-        <td class="num"><strong>${sumJpy === 0 ? '0 JPY' : fmt(sumJpy) + ' JPY'}</strong></td>
-        <td class="num">
-          <strong>${fmt(krwVal)}원</strong>
-          <span class="tip-icon" data-tip="${formulaText}">?</span>
+        <td data-label="구분"><span class="badge ${sumJpy === 0 ? 'badge-free' : 'badge-transit'}">${ad.cat}</span></td>
+        <td data-label="성인 단가" class="num">${ad.a === 0 ? '무료' : fmt(ad.a) + '엔'}</td>
+        <td data-label="중학생 단가" class="num">${ad.m === 0 ? '무료' : fmt(ad.m) + '엔'}</td>
+        <td data-label="초등학생 단가" class="num">${ad.e === 0 ? '무료' : fmt(ad.e) + '엔'}</td>
+        <td data-label="4인 합계" class="num"><strong>${sumJpy === 0 ? '0 JPY' : fmt(sumJpy) + ' JPY'}</strong></td>
+        <td data-label="원화 환산" class="num">
+          <span><strong style="color:var(--primary); font-size:1.02rem;">${fmt(krwVal)}원</strong>
+          <span class="tip-icon" data-tip="${formulaText}">?</span></span>
         </td>
       </tr>
     `;
@@ -1817,16 +1931,18 @@ function recalc() {
       const whoCls = whoLabel === "와이프" ? "wife" : "husband";
       return `
         <tr>
-          <td style="white-space:nowrap; font-weight:700;">${exp.day} <span style="color:var(--primary); font-weight:800;">${exp.time}</span></td>
-          <td style="white-space:nowrap;"><span class="who-badge ${whoCls}">${whoLabel}</span></td>
-          <td style="white-space:nowrap;"><span class="badge badge-free" style="color:var(--text);">${exp.cat}</span></td>
-          <td style="font-weight:700;">${exp.item}</td>
-          <td style="white-space:nowrap;"><span class="pay-badge ${payCls}">${exp.pay}</span></td>
-          <td class="num"><strong>${fmt(exp.amt)} ${exp.cur}</strong></td>
-          <td class="num"><strong style="color:#be123c;">${fmt(krwVal)}원</strong></td>
-          <td class="exp-actions" style="text-align:center; white-space:nowrap;">
-            <button class="btn-mini" onclick="editExpense('${exp.id}')">수정</button>
-            <button class="btn-mini del" onclick="deleteExpense('${exp.id}')">삭제</button>
+          <td data-label="일시" style="white-space:nowrap; font-weight:700;">${exp.day} <span style="color:var(--primary); font-weight:800;">${exp.time}</span></td>
+          <td data-label="입력자" style="white-space:nowrap;"><span class="who-badge ${whoCls}">${whoLabel}</span></td>
+          <td data-label="카테고리" style="white-space:nowrap;"><span class="badge badge-free" style="color:var(--text);">${exp.cat}</span></td>
+          <td data-label="사용처/품목" class="mobile-full" style="font-weight:800; font-size:1rem;">${exp.item}</td>
+          <td data-label="결제수단" style="white-space:nowrap;"><span class="pay-badge ${payCls}">${exp.pay}</span></td>
+          <td data-label="입력 금액" class="num"><strong>${fmt(exp.amt)} ${exp.cur}</strong></td>
+          <td data-label="원화 환산" class="num"><strong style="color:#be123c; font-size:1.02rem;">${fmt(krwVal)}원</strong></td>
+          <td data-label="관리" class="exp-actions" style="text-align:center; white-space:nowrap;">
+            <span style="display:inline-flex; gap:6px;">
+              <button class="btn-mini" onclick="editExpense('${exp.id}')">수정</button>
+              <button class="btn-mini del" onclick="deleteExpense('${exp.id}')">삭제</button>
+            </span>
           </td>
         </tr>
       `;
@@ -1991,6 +2107,27 @@ function exportCSV() {
   link.click();
   document.body.removeChild(link);
 }
+
+
+const FONT_SCALE_KEY = "kyushu_2027_font_scale_v1";
+function setFontScale(mode) {
+  const root = document.documentElement;
+  root.classList.remove("fs-normal", "fs-large", "fs-xlarge");
+  root.classList.add("fs-" + mode);
+  localStorage.setItem(FONT_SCALE_KEY, mode);
+  ["normal", "large", "xlarge"].forEach(m => {
+    const btn = document.getElementById("fs" + m.charAt(0).toUpperCase() + m.slice(1));
+    if (btn) btn.classList.toggle("active", m === mode);
+  });
+}
+(function initFontScale() {
+  const saved = localStorage.getItem(FONT_SCALE_KEY);
+  if (saved) {
+    setFontScale(saved);
+  } else {
+    setFontScale(window.innerWidth <= 768 ? "large" : "normal");
+  }
+})();
 
 loadExpenses();
 loadSyncConfig();
